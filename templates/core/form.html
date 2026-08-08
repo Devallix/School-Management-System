@@ -1,0 +1,51 @@
+{% extends "base/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js@10.2.0/public/assets/styles/choices.min.css">
+{% endblock %}
+
+{% block extra_js %}
+    <script src="https://cdn.jsdelivr.net/npm/choices.js@10.2.0/public/assets/scripts/choices.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var el = document.getElementById("id_student");
+            if (el && typeof Choices !== "undefined") {
+                new Choices(el, {
+                    allowHTML: false,
+                    searchEnabled: true,
+                    searchPlaceholderValue: "Search by name or admission number",
+                    placeholderValue: "Select a student (optional)",
+                });
+            }
+        });
+    </script>
+{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs %}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card reveal">
+            <form method="post" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %} novalidate>
+                {% csrf_token %}
+                <div class="card-body">
+                    {{ form|crispy }}
+                </div>
+                <div class="card-footer form-actions">
+                    <button type="submit" class="btn btn-primary btn-elevated">
+                        <i class="fas fa-save me-2"></i>Save
+                    </button>
+                    {% if cancel_url_name %}
+                        <a href="{% url cancel_url_name %}" class="btn btn-outline-secondary">Cancel</a>
+                    {% endif %}
+                    <span class="text-muted small ms-auto">All fields marked * are required.</span>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

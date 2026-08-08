@@ -1,0 +1,78 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg navbar-dark topbar sticky-top">
+    <div class="container-fluid">
+        <button class="btn btn-icon navbar-toggler-btn" id="sidebarToggle" type="button" aria-label="Toggle sidebar">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <ul class="navbar-nav ms-auto align-items-center flex-row">
+            <li class="nav-item dropdown me-2">
+                <a class="nav-link position-relative" href="#" id="notificationMenu" role="button"
+                   data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge bg-danger rounded-pill notification-badge">{{ notification_count }}</span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow notification-dropdown" aria-labelledby="notificationMenu">
+                    <li class="dropdown-header d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">Notifications</span>
+                        <a class="small text-primary text-decoration-none" href="{% url 'core:notification_list' %}">View all</a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    {% if recent_notifications %}
+                        {% for notification in recent_notifications %}
+                            <li>
+                                <a class="dropdown-item {% if not notification.is_read %}notification-unread{% endif %}"
+                                   href="{{ notification.link|default:'#' }}"
+                                   {% if not notification.is_read %}data-mark-read="1" data-mark-read-url="{% url 'core:notification_mark_read' notification.pk %}"{% endif %}>
+                                    <span class="d-block small fw-semibold">{{ notification.title }}</span>
+                                    <span class="d-block small text-muted text-truncate">{{ notification.message|truncatechars:80 }}</span>
+                                    <small class="text-muted">{{ notification.created_at|timesince }} ago</small>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    {% else %}
+                        <li>
+                            <span class="dropdown-item-text text-muted small">
+                                <i class="fas fa-check-circle me-1"></i>You're all caught up.
+                            </span>
+                        </li>
+                    {% endif %}
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form method="post" action="{% url 'core:notification_mark_all_read' %}" class="px-3 py-2">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-primary w-100">Mark all as read</button>
+                        </form>
+                    </li>
+                </ul>
+            </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userMenu" role="button"
+                   data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="user-avatar me-2">
+                        <i class="fas fa-user"></i>
+                    </span>
+                    <span class="d-none d-md-inline">
+                        {{ request.user.get_full_name|default:request.user.username }}
+                        <small class="d-block text-white-50 lh-1">{{ request.user.display_role }}</small>
+                    </span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userMenu">
+                    <li class="dropdown-header">
+                        <div class="fw-semibold">{{ request.user.get_full_name|default:request.user.username }}</div>
+                        <small class="text-muted">Last login: {{ request.user.last_login|date:"d F Y"|default:"Never" }}</small>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="fas fa-user me-2"></i>Profile</a></li>
+                    <li><a class="dropdown-item" href="{% url 'accounts:password_change' %}"><i class="fas fa-key me-2"></i>Change Password</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+</nav>

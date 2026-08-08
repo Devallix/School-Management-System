@@ -1,0 +1,87 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Notifications | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Notifications" breadcrumbs=page_breadcrumbs %}
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-6 d-flex flex-wrap gap-2">
+        <a href="{% url 'core:notification_list' %}"
+           class="btn btn-sm {% if not active_status %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            All
+        </a>
+        <a href="{% url 'core:notification_list' %}?status=unread"
+           class="btn btn-sm {% if active_status == 'unread' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            Unread
+        </a>
+        <a href="{% url 'core:notification_list' %}?status=read"
+           class="btn btn-sm {% if active_status == 'read' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            Read
+        </a>
+    </div>
+    <div class="col-12 col-md-6 text-md-end">
+        <form method="post" action="{% url 'core:notification_mark_all_read' %}" class="d-inline">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-check-double me-1"></i>Mark all as read
+            </button>
+        </form>
+        <form method="post" action="{% url 'core:notification_clear_read' %}" class="d-inline">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">
+                <i class="fas fa-trash me-1"></i>Clear read
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="list-group list-group-flush">
+        {% for notification in notifications %}
+            <div class="list-group-item {% if not notification.is_read %}notification-unread{% endif %}">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div class="min-w-0">
+                        <div class="fw-semibold">
+                            <i class="fas fa-{% if notification.notification_type == 'SUCCESS' %}check-circle text-success{% elif notification.notification_type == 'WARNING' %}exclamation-triangle text-warning{% elif notification.notification_type == 'DANGER' %}times-circle text-danger{% else %}info-circle text-primary{% endif %} me-2"></i>
+                            {{ notification.title }}
+                        </div>
+                        <div class="small text-muted">{{ notification.message|default:"&nbsp;" }}</div>
+                        <small class="text-muted">{{ notification.created_at|date:"d M Y, H:i" }}</small>
+                    </div>
+                    <div class="text-nowrap d-flex gap-2 align-items-center">
+                        {% if notification.link %}
+                            <a href="{{ notification.link }}" class="btn btn-sm btn-outline-primary" {% if not notification.is_read %}data-mark-read="1" data-mark-read-url="{% url 'core:notification_mark_read' notification.pk %}"{% endif %}>
+                                <i class="fas fa-arrow-up-right-from-square"></i>
+                            </a>
+                        {% endif %}
+                        {% if not notification.is_read %}
+                            <form method="post" action="{% url 'core:notification_mark_read' notification.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Mark as read">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            </form>
+                        {% else %}
+                            <span class="badge bg-light text-muted">Read</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="p-5 text-center">
+                {% include "components/empty_state.html" with icon="fa-bell-slash" title="No notifications" message="You're all caught up. New system events will appear here." %}
+            </div>
+        {% endfor %}
+    </div>
+    {% if is_paginated %}
+        <div class="card-footer">
+            {% include "components/pagination.html" with page_obj=page_obj %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

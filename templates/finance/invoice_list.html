@@ -1,0 +1,80 @@
+{% extends "base/base.html" %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs action_url="finance:invoice_add" action_label="Create Invoice" action_icon="fa-plus" %}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-6 col-md-3">
+                <label class="form-label small mb-1" for="status">Status</label>
+                <select name="status" id="status" class="form-select">
+                    <option value="">All</option>
+                    <option value="UNPAID" {% if status_filter == "UNPAID" %}selected{% endif %}>Unpaid</option>
+                    <option value="PARTIAL" {% if status_filter == "PARTIAL" %}selected{% endif %}>Partial</option>
+                    <option value="PAID" {% if status_filter == "PAID" %}selected{% endif %}>Paid</option>
+                    <option value="OVERDUE" {% if status_filter == "OVERDUE" %}selected{% endif %}>Overdue</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small mb-1" for="academic_year">Academic Year</label>
+                <select name="academic_year" id="academic_year" class="form-select">
+                    <option value="">All</option>
+                    {% for year in years %}
+                        <option value="{{ year.pk }}" {% if year_filter == year.pk|stringformat:"s" %}selected{% endif %}>{{ year }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <table class="responsive-table table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Invoice</th>
+                    <th>Student</th>
+                    <th>Year</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">Paid</th>
+                    <th class="text-end">Balance</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for invoice in invoices %}
+                    <tr>
+                        <td data-label="Invoice"><a href="{% url 'finance:invoice_detail' invoice.pk %}" class="text-decoration-none">{{ invoice.invoice_number }}</a></td>
+                        <td data-label="Student">{{ invoice.student.get_full_name }}</td>
+                        <td data-label="Year">{{ invoice.academic_year }}</td>
+                        <td class="text-end" data-label="Total">GHS {{ invoice.total_amount|floatformat:2 }}</td>
+                        <td class="text-end" data-label="Paid">GHS {{ invoice.amount_paid|floatformat:2 }}</td>
+                        <td class="text-end fw-semibold" data-label="Balance">GHS {{ invoice.balance|floatformat:2 }}</td>
+                        <td data-label="Status">
+                            <span class="badge bg-{% if invoice.status == 'PAID' %}success{% elif invoice.status == 'PARTIAL' %}warning{% elif invoice.status == 'OVERDUE' %}danger{% else %}secondary{% endif %}-subtle text-{% if invoice.status == 'PAID' %}success{% elif invoice.status == 'PARTIAL' %}warning{% elif invoice.status == 'OVERDUE' %}danger{% else %}secondary{% endif %}-emphasis">
+                                {{ invoice.status|title }}
+                            </span>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5" data-label="Invoice">
+                            {% include "components/empty_state.html" with icon="fa-file-invoice" title="No invoices" message="Create an invoice to start collecting fees." %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% if is_paginated %}
+        <div class="card-footer">
+            {% include "components/pagination.html" with page_obj=page_obj %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

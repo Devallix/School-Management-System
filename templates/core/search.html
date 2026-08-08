@@ -1,0 +1,142 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Search | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Search" %}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form class="row g-2 align-items-center" action="{% url 'core:search' %}" method="get">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="search" name="q" class="form-control" value="{{ q }}"
+                           placeholder="Search students, teachers, classes..." aria-label="Search">
+                </div>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if q %}
+    <div class="row g-4">
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-user-graduate me-2 text-primary"></i>Students</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if students %}
+                        <ul class="list-group list-group-flush">
+                            {% for student in students %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <a class="text-decoration-none" href="{% url 'students:detail' student.pk %}">
+                                        {{ student.get_full_name }}
+                                    </a>
+                                    <span class="badge bg-primary-subtle text-primary-emphasis">{{ student.admission_number }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted small p-3 mb-0">No students found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chalkboard-user me-2 text-primary"></i>Teachers</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if teachers %}
+                        <ul class="list-group list-group-flush">
+                            {% for teacher in teachers %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <a class="text-decoration-none" href="{% url 'teachers:detail' teacher.pk %}">
+                                        {{ teacher.get_full_name }}
+                                    </a>
+                                    <span class="badge bg-primary-subtle text-primary-emphasis">{{ teacher.employee_number }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted small p-3 mb-0">No teachers found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-people-roof me-2 text-primary"></i>Guardians</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if guardians %}
+                        <ul class="list-group list-group-flush">
+                            {% for guardian in guardians %}
+                                <li class="list-group-item">{{ guardian.get_full_name }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted small p-3 mb-0">No guardians found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-door-open me-2 text-primary"></i>Classes</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if classes %}
+                        <ul class="list-group list-group-flush">
+                            {% for class_room in classes %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>{{ class_room.name }}</span>
+                                    <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ class_room.level.code }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted small p-3 mb-0">No classes found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-book me-2 text-primary"></i>Subjects</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if subjects %}
+                        <ul class="list-group list-group-flush">
+                            {% for subject in subjects %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>{{ subject.name }}</span>
+                                    <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ subject.code }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted small p-3 mb-0">No subjects found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    {% include "components/empty_state.html" with icon="fa-magnifying-glass" title="Type something to search" message="Search across students, teachers, guardians, classes and subjects." %}
+{% endif %}
+{% endblock %}

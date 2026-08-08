@@ -1,0 +1,58 @@
+{% extends "base/base.html" %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs %}
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">Student Directory — {{ page_obj.paginator.count }} student(s)</h6>
+        <div>
+            <a href="?export=csv" class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-download me-1"></i>Export CSV</a>
+            <button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="fas fa-print me-1"></i>Print</button>
+        </div>
+    </div>
+    <table class="responsive-table table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Admission No</th>
+                    <th>Student</th>
+                    <th>Gender</th>
+                    <th>Class</th>
+                    <th>Phone</th>
+                    <th>Guardian(s)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in entries %}
+                    <tr>
+                        <td data-label="Admission No">{{ entry.student.admission_number }}</td>
+                        <td data-label="Student">{{ entry.student.get_full_name }}</td>
+                        <td data-label="Gender">{{ entry.student.get_gender_display }}</td>
+                        <td data-label="Class">{{ entry.class_room|default:"—" }}</td>
+                        <td data-label="Phone">{{ entry.student.phone_number|default:"—" }}</td>
+                        <td data-label="Guardian(s)">
+                            {% for guardian in entry.guardians %}
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis me-1">{{ guardian.get_full_name }}</span>
+                            {% empty %}
+                                <span class="text-muted">—</span>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5" data-label="Admission No">
+                            {% include "components/empty_state.html" with icon="fa-address-book" title="No students" message="Register students to populate the directory." %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% if page_obj.has_other_pages %}
+        <div class="card-footer">
+            {% include "components/pagination.html" with page_obj=page_obj %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

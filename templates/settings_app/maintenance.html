@@ -1,0 +1,38 @@
+{% extends "base/base.html" %}
+{% load static crispy_forms_tags %}
+
+{% block title %}Maintenance Mode | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Maintenance Mode" breadcrumbs=page_breadcrumbs %}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                {% if maintenance_on %}
+                    <div class="alert alert-danger d-flex align-items-center gap-2">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        Maintenance mode is currently <strong>ENABLED</strong>. Non-staff users see the maintenance page.
+                    </div>
+                {% else %}
+                    <div class="alert alert-success d-flex align-items-center gap-2">
+                        <i class="fas fa-circle-check"></i>
+                        Maintenance mode is currently <strong>disabled</strong>.
+                    </div>
+                {% endif %}
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-{% if maintenance_on %}success{% else %}primary{% endif %} btn-elevated">
+                            <i class="fas fa-save me-2"></i>{% if maintenance_on %}Disable Maintenance{% else %}Enable Maintenance{% endif %}
+                        </button>
+                        <a href="{% url 'settings_app:index' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

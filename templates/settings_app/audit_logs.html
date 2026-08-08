@@ -1,0 +1,74 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Audit Logs | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Audit Logs" breadcrumbs=page_breadcrumbs %}
+
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+                <label for="q" class="form-label small mb-1">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" name="q" id="q" class="form-control" placeholder="Description, model or user" value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="action" class="form-label small mb-1">Action</label>
+                <select name="action" id="action" class="form-select">
+                    <option value="">All</option>
+                    {% for value, label in actions %}
+                        <option value="{{ value }}" {% if action_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+            <div class="col-12 col-md-3 text-md-end">
+                <a href="{% url 'settings_app:audit_log_export' %}" class="btn btn-outline-success w-100">
+                    <i class="fas fa-download me-1"></i>Export CSV
+                </a>
+            </div>
+        </form>
+    </div>
+    <table class="responsive-table table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Model</th>
+                    <th>Description</th>
+                    <th>IP Address</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                    <tr>
+                        <td class="fw-semibold" data-label="User">{{ log.user|default:"System" }}</td>
+                        <td data-label="Action"><span class="badge bg-light text-dark">{{ log.get_action_display }}</span></td>
+                        <td class="text-muted" data-label="Model">{{ log.model_name|default:"—" }}</td>
+                        <td class="small" data-label="Description">{{ log.description|default:"—"|truncatechars:60 }}</td>
+                        <td data-label="IP Address">{{ log.ip_address|default:"—" }}</td>
+                        <td data-label="Timestamp">{{ log.timestamp|date:"d M Y, H:i" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5" data-label="User">
+                            {% include "components/empty_state.html" with icon="fa-clipboard-list" title="No audit entries" message="System actions will be logged here." %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% if is_paginated %}
+        <div class="card-footer">
+            {% include "components/pagination.html" with page_obj=page_obj %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

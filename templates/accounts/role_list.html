@@ -1,0 +1,85 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Roles | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Roles" icon="fa-user-tag" subtitle="Create groups and control which dashboard features each group can access" breadcrumbs=page_breadcrumbs action_url="accounts:role_add" action_label="Add Role" action_icon="fa-plus" %}
+
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-6">
+                <label for="q" class="form-label small mb-1">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" name="q" id="q" class="form-control"
+                           placeholder="Role name or description" value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-12 col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+    <table class="responsive-table table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Role</th>
+                    <th>Description</th>
+                    <th class="text-center">Users</th>
+                    <th class="text-center">Permissions</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for role in roles %}
+                    <tr>
+                        <td data-label="Role">
+                            <span class="fw-semibold"><i class="fas fa-user-tag text-primary me-2"></i>{{ role.name }}</span>
+                        </td>
+                        <td class="text-muted" data-label="Description">{{ role.description|default:"—"|truncatechars:60 }}</td>
+                        <td class="text-center" data-label="Users">
+                            <span class="badge bg-primary-subtle text-primary-emphasis">{{ role.user_count }}</span>
+                        </td>
+                        <td class="text-center" data-label="Permissions">
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ role.permissions.count }}</span>
+                        </td>
+                        <td data-label="Status">
+                            {% if role.is_active %}
+                                <span class="badge bg-success-subtle text-success-emphasis">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis">Archived</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end" data-label="Actions">
+                            <div class="btn-group">
+                                <a href="{% url 'accounts:role_edit' role.pk %}" class="btn btn-sm btn-outline-primary" title="Edit role and permissions">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                                <a href="{% url 'accounts:role_toggle' role.pk %}" class="btn btn-sm btn-outline-{% if role.is_active %}secondary{% else %}success{% endif %}" title="{% if role.is_active %}Archive{% else %}Restore{% endif %}">
+                                    <i class="fas {% if role.is_active %}fa-box-archive{% else %}fa-rotate-left{% endif %}"></i>
+                                </a>
+                                <a href="{% url 'accounts:role_delete' role.pk %}" class="btn btn-sm btn-outline-danger" title="Delete role">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted" data-label="Role">
+                            No roles found. {% if query %}Try adjusting your search.{% else %}Create your first role.{% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% if page_obj.has_other_pages %}
+        <div class="card-footer">
+            {% include "components/pagination.html" with page_obj=page_obj %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

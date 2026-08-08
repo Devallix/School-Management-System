@@ -1,0 +1,197 @@
+{% extends "base/base.html" %}
+{% load static core_extras %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs %}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card profile-card reveal">
+            <div class="profile-banner"></div>
+            <div class="card-body text-center pt-0">
+                <div class="profile-avatar-wrap">
+                    <div class="user-avatar-lg mx-auto">
+                        {% if student.photo %}
+                            <img src="{{ student.photo.url }}" alt="{{ student.get_full_name }}" class="rounded-circle w-100 h-100 object-fit-cover">
+                        {% else %}
+                            <i class="fas fa-user-graduate"></i>
+                        {% endif %}
+                    </div>
+                </div>
+                <h5 class="profile-name mb-0">{{ student.get_full_name }}</h5>
+                <p class="profile-username mb-2">{{ student.admission_number }}</p>
+                <span class="badge bg-primary-subtle text-primary-emphasis profile-role-badge">{{ student.current_class|default:"Not enrolled" }}</span>
+                <hr class="my-3">
+                <dl class="detail-stack mb-0">
+                    <div class="detail-row"><dt>Gender</dt><dd>{{ student.get_gender_display }}</dd></div>
+                    <div class="detail-row"><dt>Date of birth</dt><dd>{{ student.date_of_birth|date:"d M Y" }}</dd></div>
+                    <div class="detail-row"><dt>Nationality</dt><dd>{{ student.nationality|default:"—" }}</dd></div>
+                    <div class="detail-row"><dt>Address</dt><dd>{{ student.address|default:"—" }}</dd></div>
+                </dl>
+                <div class="d-grid gap-2 mt-3">
+                    <a href="{% url 'students:edit' student.pk %}" class="btn btn-outline-primary"><i class="fas fa-pen me-2"></i>Edit Student</a>
+                    <a href="{% url 'students:enroll' student.pk %}" class="btn btn-outline-success"><i class="fas fa-school me-2"></i>Enroll in Class</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <ul class="nav nav-tabs nav-tabs-responsive" id="studentTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-enrollment" type="button">Enrollment</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-guardians" type="button">Guardians</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-documents" type="button">Documents</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-attendance" type="button">Attendance</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-results" type="button">Results</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-subjects" type="button">Subjects Offered</button>
+            </li>
+        </ul>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="tab-content" id="studentTabsContent">
+                    <div class="tab-pane fade show active" id="tab-enrollment" role="tabpanel">
+                        <h6 class="mb-3">Enrollment History</h6>
+                        {% if enrollments %}
+                            <table class="responsive-table table table-sm align-middle">
+                                    <thead><tr><th>Year</th><th>Class</th><th>Term</th><th>Enrolled On</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                                    <tbody>
+                                        {% for e in enrollments %}
+                                            <tr>
+                                                <td data-label="Year">{{ e.academic_year }}</td>
+                                                <td data-label="Class">{{ e.class_room }}</td>
+                                                <td data-label="Term">{{ e.term.name|default:"—" }}</td>
+                                                <td data-label="Enrolled On">{{ e.enrollment_date|date:"d M Y" }}</td>
+                                                <td data-label="Status">{% if e.is_current %}<span class="badge bg-success-subtle text-success-emphasis">Current</span>{% else %}<span class="badge bg-secondary-subtle text-secondary-emphasis">Past</span>{% endif %}</td>
+                                                <td class="text-end" data-label="Actions">
+                                                    <a href="{% url 'students:enroll' student.pk %}?enrollment_pk={{ e.pk }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-pen"></i></a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                        {% else %}
+                            <p class="text-muted">This student is not enrolled in any class yet.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-guardians" role="tabpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">Guardians</h6>
+                            <a href="{% url 'students:guardian_attach' student.pk %}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1"></i>Attach Guardian</a>
+                        </div>
+                        {% if guardians %}
+                            <div class="list-group">
+                                {% for link in guardians %}
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>{{ link.guardian.get_full_name }}</strong>
+                                            <small class="d-block text-muted">{{ link.get_relationship_display }}{% if link.is_primary %} · Primary{% endif %}</small>
+                                        </div>
+                                        <span class="text-muted small">{{ link.guardian.phone_number }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No guardians linked.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-documents" role="tabpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">Documents</h6>
+                            <a href="{% url 'students:document_upload' student.pk %}" class="btn btn-sm btn-primary"><i class="fas fa-upload me-1"></i>Upload</a>
+                        </div>
+                        {% if documents %}
+                            <ul class="list-group">
+                                {% for doc in documents %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div><i class="fas fa-file me-2 text-primary"></i>{{ doc.title }}</div>
+                                        <a href="{% url 'students:document_download' student.pk doc.pk %}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-download"></i></a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted">No documents uploaded.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-attendance" role="tabpanel">
+                        <h6 class="mb-3">Recent Attendance</h6>
+                        {% if attendance %}
+                            <table class="responsive-table table table-sm">
+                                    <thead><tr><th>Date</th><th>Class</th><th>Status</th></tr></thead>
+                                    <tbody>
+                                        {% for record in attendance %}
+                                            <tr>
+                                                <td data-label="Date">{{ record.date|date:"d M Y" }}</td>
+                                                <td data-label="Class">{{ record.class_room|default:"—" }}</td>
+                                                <td data-label="Status">{{ record.get_status_display }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                        {% else %}
+                            <p class="text-muted">No attendance records yet.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-results" role="tabpanel">
+                        <h6 class="mb-3">Recent Results</h6>
+                        {% if results %}
+                            <table class="responsive-table table table-sm">
+                                    <thead><tr><th>Subject</th><th>Exam</th><th>Score</th><th>Grade</th></tr></thead>
+                                    <tbody>
+                                        {% for r in results %}
+                                            <tr>
+                                                <td data-label="Subject">{{ r.subject }}</td>
+                                                <td data-label="Exam">{{ r.examination|default:"—" }}</td>
+                                                <td data-label="Score">{{ r.total_score }}</td>
+                                                <td data-label="Grade">{{ r.grade|default:"—" }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                        {% else %}
+                            <p class="text-muted">No results recorded yet.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-subjects" role="tabpanel">
+                        <h6 class="mb-3">Subjects Offered</h6>
+                        {% if offered_subjects %}
+                            <table class="responsive-table table table-sm">
+                                    <thead><tr><th>Year</th><th>Class</th><th>Subject</th></tr></thead>
+                                    <tbody>
+                                        {% for item in offered_subjects %}
+                                            <tr>
+                                                <td data-label="Year">{{ item.academic_year }}</td>
+                                                <td data-label="Class">{{ item.class_room }}</td>
+                                                <td data-label="Subject">{{ item.subject }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                        {% else %}
+                            <p class="text-muted">No subjects offered yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

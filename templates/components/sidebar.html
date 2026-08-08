@@ -1,0 +1,178 @@
+{% load static core_extras %}
+<div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+<aside class="sidebar" id="appSidebar" aria-label="Sidebar navigation">
+    <div class="sidebar-brand">
+        {% if school_profile.logo %}
+            <img class="sidebar-brand-logo" src="{{ school_profile.logo.url }}" alt="{{ school_profile.school_name }} logo">
+        {% else %}
+            <span class="sidebar-brand-icon"><i class="fas fa-graduation-cap"></i></span>
+        {% endif %}
+        <div class="sidebar-brand-meta">
+            <span class="sidebar-brand-text">{{ school_profile.school_name }}</span>
+        </div>
+    </div>
+
+    <div class="sidebar-scroll" id="sidebarScroll">
+        <ul class="sidebar-nav">
+            <li class="sidebar-section-label">Overview</li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}"
+                   href="{% url 'dashboard:index' %}" data-bs-toggle="tooltip" title="Dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+            </li>
+            {% if perms.accounts.view_customuser %}
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'user_list' %}active{% endif %}"
+                   href="{% url 'accounts:user_list' %}" data-bs-toggle="tooltip" title="Users">
+                    <i class="fas fa-users"></i>
+                    <span class="nav-text">Users</span>
+                </a>
+            </li>
+            {% endif %}
+
+            <li class="sidebar-section-label">Management</li>
+            {% has_any_perm "students.view_student" "students.view_admissionapplication" "students.view_guardian" as can_view_students %}
+            {% if can_view_students %}
+            <li class="sidebar-group">
+                <button class="nav-link sidebar-submenu-toggle" type="button" data-bs-toggle="tooltip" title="Students">
+                    <i class="fas fa-user-graduate"></i>
+                    <span class="nav-text">Students</span>
+                    <i class="fas fa-chevron-down sidebar-caret ms-auto"></i>
+                </button>
+                <ul class="sidebar-submenu">
+                    {% if perms.students.view_admissionapplication %}
+                    <li><a class="nav-link" href="{% url 'students:admission_list' %}" title="Admissions"><i class="fas fa-file-signature"></i><span class="nav-text">Admissions</span></a></li>
+                    {% endif %}
+                    {% if perms.students.view_guardian %}
+                    <li><a class="nav-link" href="{% url 'students:guardian_list' %}" title="Guardians"><i class="fas fa-people-roof"></i><span class="nav-text">Guardians</span></a></li>
+                    {% endif %}
+                    {% if perms.students.view_student %}
+                    <li><a class="nav-link" href="{% url 'students:list' %}" title="Student List"><i class="fas fa-list"></i><span class="nav-text">Student List</span></a></li>
+                    <li><a class="nav-link" href="{% url 'students:enrollment' %}" title="Students Enrollment"><i class="fas fa-file-import"></i><span class="nav-text">Enrollment</span></a></li>
+                    {% endif %}
+                </ul>
+            </li>
+            {% endif %}
+            {% if perms.teachers.view_teacher %}
+            <li class="sidebar-group">
+                <button class="nav-link sidebar-submenu-toggle" type="button" data-bs-toggle="tooltip" title="Teachers">
+                    <i class="fas fa-chalkboard-user"></i>
+                    <span class="nav-text">Teachers</span>
+                    <i class="fas fa-chevron-down sidebar-caret ms-auto"></i>
+                </button>
+                <ul class="sidebar-submenu">
+                    <li><a class="nav-link" href="{% url 'teachers:list' %}" title="Teacher List"><i class="fas fa-list"></i><span class="nav-text">Teacher List</span></a></li>
+                    <li><a class="nav-link" href="{% url 'teachers:duty_roster' %}" title="Duty Roster"><i class="fas fa-calendar-week"></i><span class="nav-text">Duty Roster</span></a></li>
+                    {% if perms.teacher_workspace.view_teacher_workspace %}
+                    <li><a class="nav-link" href="{% url 'teacher_workspace:index' %}" title="Teacher Workspace"><i class="fas fa-briefcase"></i><span class="nav-text">Teacher Workspace</span></a></li>
+                    {% endif %}
+                </ul>
+            </li>
+            {% endif %}
+            {% if perms.attendance.view_attendancerecord %}
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.app_name == 'attendance' %}active{% endif %}" href="{% url 'attendance:list' %}" data-bs-toggle="tooltip" title="Attendance">
+                    <i class="fas fa-calendar-check"></i>
+                    <span class="nav-text">Attendance</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if perms.results.view_examination %}
+            <li class="sidebar-group">
+                <button class="nav-link sidebar-submenu-toggle" type="button" data-bs-toggle="tooltip" title="Examinations">
+                    <i class="fas fa-file-pen"></i>
+                    <span class="nav-text">Examinations</span>
+                    <i class="fas fa-chevron-down sidebar-caret ms-auto"></i>
+                </button>
+                <ul class="sidebar-submenu">
+                    <li><a class="nav-link" href="{% url 'results:examination_list' %}" title="Create Examination"><i class="fas fa-plus"></i><span class="nav-text">Create Examination</span></a></li>
+                    <li><a class="nav-link" href="{% url 'results:examination_results' %}" title="Examination Results"><i class="fas fa-table"></i><span class="nav-text">Examination Results</span></a></li>
+                </ul>
+            </li>
+            {% endif %}
+            {% if perms.promotions.view_promotionbatch %}
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.app_name == 'promotions' %}active{% endif %}" href="{% url 'promotions:list' %}" data-bs-toggle="tooltip" title="Promotions">
+                    <i class="fas fa-arrow-up-wide-short"></i>
+                    <span class="nav-text">Promotions</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% has_any_perm "academics.view_academicyear" "academics.view_term" "academics.view_schoollevel" "academics.view_classroom" "academics.view_subject" as can_view_academics %}
+            {% if can_view_academics %}
+            <li class="sidebar-section-label">Academics</li>
+            <li class="sidebar-group">
+                <button class="nav-link sidebar-submenu-toggle" type="button" data-bs-toggle="tooltip" title="Academics">
+                    <i class="fas fa-school"></i>
+                    <span class="nav-text">Academics</span>
+                    <i class="fas fa-chevron-down sidebar-caret ms-auto"></i>
+                </button>
+                <ul class="sidebar-submenu">
+                    {% if perms.academics.view_academicyear %}
+                    <li><a class="nav-link" href="{% url 'academics:year_list' %}" title="Academic Years"><i class="fas fa-calendar"></i><span class="nav-text">Academic Years</span></a></li>
+                    {% endif %}
+                    {% if perms.academics.view_term %}
+                    <li><a class="nav-link" href="{% url 'academics:term_list' %}" title="Terms"><i class="fas fa-calendar-days"></i><span class="nav-text">Terms</span></a></li>
+                    {% endif %}
+                    {% if perms.academics.view_schoollevel %}
+                    <li><a class="nav-link" href="{% url 'academics:level_list' %}" title="Levels"><i class="fas fa-layer-group"></i><span class="nav-text">Levels</span></a></li>
+                    {% endif %}
+                    {% if perms.academics.view_classroom %}
+                    <li><a class="nav-link" href="{% url 'academics:class_list' %}" title="Classes"><i class="fas fa-door-open"></i><span class="nav-text">Classes</span></a></li>
+                    {% endif %}
+                    {% if perms.academics.view_subject %}
+                    <li><a class="nav-link" href="{% url 'academics:subject_list' %}" title="Subjects"><i class="fas fa-book"></i><span class="nav-text">Subjects</span></a></li>
+                    {% endif %}
+                </ul>
+            </li>
+            {% endif %}
+
+            <li class="sidebar-section-label">Administration</li>
+            {% if perms.finance.view_feeinvoice %}
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.app_name == 'finance' %}active{% endif %}" href="{% url 'finance:index' %}" data-bs-toggle="tooltip" title="Finance">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span class="nav-text">Finance</span>
+                </a>
+            </li>
+            {% endif %}
+            {% if perms.analytics.view_studentriskflag %}
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.app_name == 'analytics' %}active{% endif %}" href="{% url 'analytics:index' %}" data-bs-toggle="tooltip" title="Analytics">
+                    <i class="fas fa-chart-pie"></i>
+                    <span class="nav-text">Analytics</span>
+                </a>
+            </li>
+            {% endif %}
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.app_name == 'reports' %}active{% endif %}" href="{% url 'reports:index' %}" data-bs-toggle="tooltip" title="Reports">
+                    <i class="fas fa-chart-line"></i>
+                    <span class="nav-text">Reports</span>
+                </a>
+            </li>
+            {% if perms.settings_app.view_schoolprofile %}
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.app_name == 'settings_app' %}active{% endif %}" href="{% url 'settings_app:index' %}" data-bs-toggle="tooltip" title="Settings">
+                    <i class="fas fa-cog"></i>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+
+        <a href="{% url 'accounts:logout' %}" class="sidebar-profile" title="Logout" data-bs-toggle="tooltip">
+            <span class="sidebar-profile-avatar"><i class="fas fa-arrow-right-from-bracket"></i></span>
+            <span class="sidebar-profile-info">
+                <span class="sidebar-profile-name">Logout</span>
+                <span class="sidebar-profile-role">{{ request.user.get_full_name|default:request.user.username }}</span>
+            </span>
+        </a>
+
+        <div class="sidebar-footer">
+            <span class="sidebar-footer-text">Powered by <strong>Devallix</strong></span>
+        </div>
+    </div>
+</aside>

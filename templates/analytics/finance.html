@@ -1,0 +1,74 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Finance Analytics | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Finance Analytics" breadcrumbs=page_breadcrumbs %}
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-coins me-2"></i>Fee Collections (12 months)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="collectionsChart" height="160"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Expense Breakdown</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="expenseChart" height="160"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-0">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-hand-holding-dollar me-2"></i>Top Outstanding Balances</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if outstanding %}
+                    <table class="responsive-table table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Invoice Number</th>
+                                    <th class="text-end">Balance (GHS)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in outstanding %}
+                                    <tr>
+                                        <td class="fw-semibold" data-label="Student">{{ item.name }}</td>
+                                        <td class="text-muted" data-label="Invoice Number">{{ item.invoice_number }}</td>
+                                        <td class="text-end fw-bold text-danger" data-label="Balance (GHS)">GHS {{ item.balance|floatformat:2 }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                {% else %}
+                    {% include "components/empty_state.html" with icon="fa-coins" title="No outstanding balances" message="All fee invoices are fully settled." %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+    renderChart("collectionsChart", "bar", labelSeries({{ collections_chart|safe }}), valueSeries({{ collections_chart|safe }}), palette.success);
+    renderDoughnut("expenseChart", labelSeries({{ expense_chart|safe }}), valueSeries({{ expense_chart|safe }}), [palette.primary, palette.accent, palette.soft, palette.info, palette.success]);
+</script>
+{% endblock %}

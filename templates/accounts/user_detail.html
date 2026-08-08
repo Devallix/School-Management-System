@@ -1,0 +1,78 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ user_object.get_full_name|default:user_object.username }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="User Details" icon="fa-user-circle" subtitle="Account overview and management actions" breadcrumbs=page_breadcrumbs %}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card profile-card reveal">
+            <div class="profile-banner"></div>
+            <div class="card-body text-center pt-0">
+                <div class="profile-avatar-wrap">
+                    <div class="user-avatar-lg mx-auto">
+                        {% if user_object.profile_picture %}
+                            <img src="{{ user_object.profile_picture.url }}" alt="{{ user_object.get_full_name }}" class="rounded-circle w-100 h-100 object-fit-cover">
+                        {% else %}
+                            <i class="fas fa-user"></i>
+                        {% endif %}
+                    </div>
+                </div>
+                <h5 class="profile-name mb-0">{{ user_object.get_full_name|default:user_object.username }}</h5>
+                <p class="profile-username mb-2">@{{ user_object.username }}</p>
+                <span class="badge bg-primary-subtle text-primary-emphasis profile-role-badge">{{ user_object.display_role }}</span>
+
+                <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
+                    {% if user_object.is_active %}
+                        <span class="badge bg-success-subtle text-success-emphasis">Active</span>
+                    {% else %}
+                        <span class="badge bg-danger-subtle text-danger-emphasis">Inactive</span>
+                    {% endif %}
+                    {% if user_object.is_staff %}<span class="badge bg-info-subtle text-info-emphasis">Staff</span>{% endif %}
+                    {% if user_object.is_superuser %}<span class="badge bg-dark">Superuser</span>{% endif %}
+                </div>
+
+                <hr class="my-3">
+
+                <div class="d-grid gap-2">
+                    <a href="{% url 'accounts:user_edit' user_object.pk %}" class="btn btn-outline-primary">
+                        <i class="fas fa-pen me-2"></i>Edit User
+                    </a>
+                    <a href="{% url 'accounts:user_reset_password' user_object.pk %}" class="btn btn-outline-warning">
+                        <i class="fas fa-key me-2"></i>Reset Password
+                    </a>
+                    <a href="{% url 'accounts:user_toggle_active' user_object.pk %}" class="btn btn-outline-{% if user_object.is_active %}danger{% else %}success{% endif %}">
+                        <i class="fas {% if user_object.is_active %}fa-user-slash{% else %}fa-user-check{% endif %} me-2"></i>
+                        {% if user_object.is_active %}Deactivate{% else %}Activate{% endif %}
+                    </a>
+                    <a href="{% url 'accounts:user_delete' user_object.pk %}" class="btn btn-outline-danger">
+                        <i class="fas fa-trash me-2"></i>Delete User
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card reveal" data-reveal-delay="80">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-id-card me-2"></i>Account Information</h5>
+            </div>
+            <div class="card-body">
+                <dl class="detail-stack mb-0">
+                    <div class="detail-row"><dt>Username</dt><dd>{{ user_object.username }}</dd></div>
+                    <div class="detail-row"><dt>Full name</dt><dd>{{ user_object.get_full_name|default:"—" }}</dd></div>
+                    <div class="detail-row"><dt>Email</dt><dd>{{ user_object.email|default:"—" }}</dd></div>
+                    <div class="detail-row"><dt>Phone</dt><dd>{{ user_object.phone_number|default:"—" }}</dd></div>
+                    <div class="detail-row"><dt>Role</dt><dd>{{ user_object.display_role }}</dd></div>
+                    <div class="detail-row"><dt>Address</dt><dd>{{ user_object.address|default:"—" }}</dd></div>
+                    <div class="detail-row"><dt>Joined</dt><dd>{{ user_object.date_joined|date:"d M Y, H:i" }}</dd></div>
+                    <div class="detail-row"><dt>Last login</dt><dd>{{ user_object.last_login|date:"d M Y, H:i"|default:"Never" }}</dd></div>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% load static %}
+{% comment %}============================================================
+   Empty state component
+   Usage:
+     {% include "components/empty_state.html" with icon="fa-user-graduate" title="No Students Available" message="Start by adding your first student." action_url="students:add" action_label="Add Student" %}
+   ============================================================{% endcomment %}
+<div class="empty-state text-center py-5">
+    {% if icon %}
+        <div class="empty-state-icon mx-auto mb-3">
+            <i class="fas {{ icon }}"></i>
+        </div>
+    {% endif %}
+    <h5 class="fw-semibold mb-1">{{ title|default:"Nothing here yet" }}</h5>
+    {% if message %}
+        <p class="text-muted mb-3">{{ message }}</p>
+    {% endif %}
+    {% if action_url and action_label %}
+        <a href="{{ action_url }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>{{ action_label }}
+        </a>
+    {% endif %}
+</div>

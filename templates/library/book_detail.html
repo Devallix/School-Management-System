@@ -1,0 +1,82 @@
+{% extends "base/base.html" %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs %}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header"><h6 class="mb-0">Book Details</h6></div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Title</dt><dd class="col-sm-8">{{ book.title }}</dd>
+                    <dt class="col-sm-4">ISBN</dt><dd class="col-sm-8">{{ book.isbn|default:"—" }}</dd>
+                    <dt class="col-sm-4">Authors</dt><dd class="col-sm-8">{{ book.author_names|default:"—" }}</dd>
+                    <dt class="col-sm-4">Category</dt><dd class="col-sm-8">{{ book.category.name|default:"—" }}</dd>
+                    <dt class="col-sm-4">Publisher</dt><dd class="col-sm-8">{{ book.publisher.name|default:"—" }}</dd>
+                    <dt class="col-sm-4">Publication Year</dt><dd class="col-sm-8">{{ book.publication_year|default:"—" }}</dd>
+                    <dt class="col-sm-4">Language</dt><dd class="col-sm-8">{{ book.language|default:"—" }}</dd>
+                    <dt class="col-sm-4">Shelf Location</dt><dd class="col-sm-8">{{ book.shelf_location|default:"—" }}</dd>
+                    <dt class="col-sm-4">Copies</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ book.total_copies }} total</span>
+                        <span class="badge bg-success-subtle text-success-emphasis">{{ book.available_copies }} available</span>
+                        <span class="badge bg-warning-subtle text-warning-emphasis">{{ book.issued_copies }} issued</span>
+                    </dd>
+                </dl>
+                {% if book.description %}<hr><p class="mb-0">{{ book.description }}</p>{% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Copies &amp; Issue History</h6>
+                <a href="{% url 'library:inventory_add' %}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-plus me-1"></i>Add Copy</a>
+            </div>
+            <table class="responsive-table table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Copy</th><th>Status</th><th>Condition</th><th>Last Issue</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for copy in book.inventory.all %}
+                            <tr>
+                                <td data-label="Copy"><span class="badge bg-light text-dark">{{ copy.copy_code }}</span></td>
+                                <td data-label="Status">
+                                    <span class="badge bg-{% if copy.status == 'AVAILABLE' %}success{% elif copy.status == 'ISSUED' %}primary{% elif copy.status == 'LOST' %}secondary{% else %}warning{% endif %}-subtle text-{% if copy.status == 'AVAILABLE' %}success{% elif copy.status == 'ISSUED' %}primary{% elif copy.status == 'LOST' %}secondary{% else %}warning{% endif %}-emphasis">
+                                        {{ copy.get_status_display }}
+                                    </span>
+                                </td>
+                                <td data-label="Condition">{{ copy.condition|default:"—" }}</td>
+                                <td data-label="Last Issue">
+                                    {% with latest=copy.issues.first %}
+                                        {% if latest %}{{ latest.member.get_full_name }} on {{ latest.issued_on|date:"d M Y" }}{% else %}—{% endif %}
+                                    {% endwith %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4" data-label="Copy">No copies registered for this book yet.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><h6 class="mb-0">Quick Actions</h6></div>
+            <div class="card-body d-grid gap-2">
+                <a href="{% url 'library:book_edit' book.pk %}" class="btn btn-outline-primary"><i class="fas fa-pen me-2"></i>Edit Book</a>
+                <a href="{% url 'library:inventory_add' %}" class="btn btn-outline-secondary"><i class="fas fa-copy me-2"></i>Add Copy</a>
+                <a href="{% url 'library:book_toggle' book.pk %}" class="btn btn-outline-secondary">
+                    <i class="fas {% if book.is_active %}fa-box-archive{% else %}fa-rotate-left{% endif %} me-2"></i>
+                    {% if book.is_active %}Archive{% else %}Restore{% endif %} Book
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

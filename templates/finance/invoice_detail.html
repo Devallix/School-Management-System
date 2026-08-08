@@ -1,0 +1,84 @@
+{% extends "base/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs %}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Invoice Details</h6>
+                <span class="badge bg-{% if invoice.status == 'PAID' %}success{% elif invoice.status == 'PARTIAL' %}warning{% elif invoice.status == 'OVERDUE' %}danger{% else %}secondary{% endif %}-subtle text-{% if invoice.status == 'PAID' %}success{% elif invoice.status == 'PARTIAL' %}warning{% elif invoice.status == 'OVERDUE' %}danger{% else %}secondary{% endif %}-emphasis text-uppercase">{{ invoice.status }}</span>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Invoice Number</dt><dd class="col-sm-8">{{ invoice.invoice_number }}</dd>
+                    <dt class="col-sm-4">Student</dt><dd class="col-sm-8">{{ invoice.student.get_full_name }} ({{ invoice.student.admission_number }})</dd>
+                    <dt class="col-sm-4">Academic Year</dt><dd class="col-sm-8">{{ invoice.academic_year }}</dd>
+                    <dt class="col-sm-4">Issue Date</dt><dd class="col-sm-8">{{ invoice.issue_date|date:"d M Y" }}</dd>
+                    <dt class="col-sm-4">Due Date</dt><dd class="col-sm-8">{{ invoice.due_date|date:"d M Y" }}</dd>
+                    <dt class="col-sm-4">Total Amount</dt><dd class="col-sm-8 fw-bold">GHS {{ invoice.total_amount|floatformat:2 }}</dd>
+                    <dt class="col-sm-4">Amount Paid</dt><dd class="col-sm-8 text-success">GHS {{ invoice.amount_paid|floatformat:2 }}</dd>
+                    <dt class="col-sm-4">Balance</dt><dd class="col-sm-8 text-danger fw-bold">GHS {{ invoice.balance|floatformat:2 }}</dd>
+                </dl>
+                {% if invoice.notes %}<hr><p class="text-muted mb-0">{{ invoice.notes }}</p>{% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h6 class="mb-0">Fee Items</h6></div>
+            <table class="responsive-table table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th>Fee</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>
+                        {% for item in invoice.fee_items.all %}
+                            <tr>
+                                <td data-label="Fee">{{ item.name }}</td>
+                                <td class="text-end" data-label="Amount">GHS {{ item.amount|floatformat:2 }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="2" class="text-center text-muted py-3" data-label="Fee">No fee items on this invoice.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header"><h6 class="mb-0">Record Payment</h6></div>
+            <div class="card-body">
+                {% if invoice.balance > 0 %}
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ payment_form|crispy }}
+                        <button type="submit" class="btn btn-success w-100"><i class="fas fa-money-bill-wave me-2"></i>Record Payment</button>
+                    </form>
+                {% else %}
+                    <div class="alert alert-success mb-0"><i class="fas fa-check-circle me-2"></i>This invoice is fully paid.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header"><h6 class="mb-0">Payment History</h6></div>
+            <table class="responsive-table table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th>Date</th><th>Method</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>
+                        {% for payment in payments %}
+                            <tr>
+                                <td data-label="Date">{{ payment.paid_on|date:"d M Y" }}</td>
+                                <td data-label="Method">{{ payment.get_method_display }}{% if payment.reference %} <small class="text-muted">({{ payment.reference }})</small>{% endif %}</td>
+                                <td class="text-end fw-semibold" data-label="Amount">GHS {{ payment.amount|floatformat:2 }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted py-3" data-label="Date">No payments recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

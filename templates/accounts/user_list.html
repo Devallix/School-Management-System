@@ -1,0 +1,120 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Users | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Users" subtitle="Manage staff accounts and assign them to roles" breadcrumbs=page_breadcrumbs action_url="accounts:user_add" action_label="Add User" action_icon="fa-plus" action2_url="accounts:role_add" action2_label="Add Role" action2_icon="fa-user-tag" %}
+
+<div class="card">
+    <div class="card-header">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-lg-9">
+                <form method="get" class="row g-2 align-items-end">
+                    <div class="col-12 col-md-4">
+                        <label for="q" class="form-label small mb-1">Search</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" name="q" id="q" class="form-control"
+                                   placeholder="Name, username or email" value="{{ query }}">
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label for="role" class="form-label small mb-1">Role</label>
+                        <select name="role" id="role" class="form-select">
+                            <option value="">All roles</option>
+                            {% for role in roles %}
+                                <option value="{{ role.id }}" {% if role_filter == role.id|stringformat:"s" %}selected{% endif %}>{{ role.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label for="status" class="form-label small mb-1">Status</label>
+                        <select name="status" id="status" class="form-select">
+                            <option value="">All statuses</option>
+                            <option value="active" {% if status_filter == "active" %}selected{% endif %}>Active</option>
+                            <option value="inactive" {% if status_filter == "inactive" %}selected{% endif %}>Inactive</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Filter</button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-12 col-lg-3 text-lg-end">
+                <a href="{% url 'accounts:role_list' %}" class="btn btn-outline-secondary w-100">
+                    <i class="fas fa-user-tag me-2"></i>Manage Roles
+                </a>
+            </div>
+        </div>
+    </div>
+        <table class="responsive-table table table-hover align-middle mb-0 users-table">
+            <thead class="table-light">
+                <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Last login</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td data-label="User">
+                                <div class="user-avatar me-2">
+                                    {% if user.profile_picture %}
+                                        <img src="{{ user.profile_picture.url }}" alt="" class="rounded-circle w-100 h-100 object-fit-cover">
+                                    {% else %}
+                                        <i class="fas fa-user"></i>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <a href="{% url 'accounts:user_detail' user.pk %}" class="fw-semibold text-decoration-none">
+                                        {{ user.get_full_name|default:user.username }}
+                                    </a>
+                                    <small class="d-block text-muted">@{{ user.username }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td data-label="Role">{{ user.display_role }}</td>
+                        <td data-label="Email">{{ user.email|default:"—" }}</td>
+                        <td data-label="Status">
+                            {% if user.is_active %}
+                                <span class="badge bg-success-subtle text-success-emphasis">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger-subtle text-danger-emphasis">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="Last login">{{ user.last_login|date:"d M Y, H:i"|default:"Never" }}</td>
+                        <td data-label="Actions" class="text-end">
+                            <div class="btn-group">
+                                <a href="{% url 'accounts:user_edit' user.pk %}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                                <a href="{% url 'accounts:user_reset_password' user.pk %}" class="btn btn-sm btn-outline-warning" title="Reset password">
+                                    <i class="fas fa-key"></i>
+                                </a>
+                                <a href="{% url 'accounts:user_toggle_active' user.pk %}" class="btn btn-sm btn-outline-{% if user.is_active %}danger{% else %}success{% endif %}" title="{% if user.is_active %}Deactivate{% else %}Activate{% endif %}">
+                                    <i class="fas {% if user.is_active %}fa-user-slash{% else %}fa-user-check{% endif %}"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted" data-label="">
+                            No users found. {% if query or role_filter or status_filter %}Try adjusting your filters.{% else %}Add your first user.{% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% if page_obj.has_other_pages %}
+        <div class="card-footer">
+            {% include "components/pagination.html" with page_obj=page_obj %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

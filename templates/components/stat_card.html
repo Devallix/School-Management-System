@@ -1,0 +1,33 @@
+{% load static %}
+{% comment %}============================================================
+   Stat card component
+   Usage:
+     {% include "components/stat_card.html" with title="Total Students" value=850 icon="fa-users" trend="+12% this year" trend_up=True color="primary" %}
+   Colors: primary, success, warning, danger, info, secondary
+   Optional: description, trend, trend_up, countup (default True), animate (reveal delay in ms)
+   ============================================================{% endcomment %}
+<div class="card stat-card h-100 stat-{{ color|default:"primary" }} reveal"
+     {% if animate %}data-reveal-delay="{{ animate }}"{% endif %}>
+    <div class="card-body d-flex align-items-center">
+        <div class="stat-content">
+            <div class="stat-title">{{ title }}</div>
+            <div class="stat-value" {% if not countup == False %}data-count="{{ value }}"{% endif %}>{{ value }}</div>
+            {% if trend %}
+                <div class="stat-meta">
+                    <span class="stat-caption">
+                        <span class="badge rounded-pill {% if trend_up %}stat-badge-up{% else %}stat-badge-down{% endif %}">
+                            <i class="fas fa-arrow-{{ trend_up|yesno:"up,down" }} me-1"></i>{{ trend }}
+                        </span>
+                    </span>
+                </div>
+            {% elif description %}
+                <div class="stat-meta">
+                    <span class="stat-caption">{{ description }}</span>
+                </div>
+            {% endif %}
+        </div>
+        <div class="stat-icon ms-auto">
+            <i class="fas {{ icon|default:'fa-chart-simple' }}"></i>
+        </div>
+    </div>
+</div>

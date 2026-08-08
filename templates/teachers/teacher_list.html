@@ -1,0 +1,95 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs action_url=add_url_name action_label="Add Teacher" action_icon="fa-plus" action2_url=delete_all_url_name action2_label="Delete All" action2_icon="fa-trash" action2_button_class="btn-outline-danger" %}
+
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+                <label for="q" class="form-label small mb-1">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" name="q" id="q" class="form-control"
+                           placeholder="Name, employee number or email" value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="gender" class="form-label small mb-1">Gender</label>
+                <select name="gender" id="gender" class="form-select">
+                    <option value="">All</option>
+                    {% for value, label in filter_choices.gender %}
+                        <option value="{{ value }}" {% if filter_values.gender == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+    <table class="responsive-table table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Teacher</th>
+                    <th>Employee No</th>
+                    <th>Gender</th>
+                    <th>Qualification</th>
+                    <th>Specialization</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for teacher in object_list %}
+                    <tr>
+                        <td data-label="Teacher">
+                            <div class="d-flex align-items-center">
+                                <div class="user-avatar me-2">
+                                    {% if teacher.photo %}<img src="{{ teacher.photo.url }}" alt="" class="rounded-circle w-100 h-100 object-fit-cover">
+                                    {% else %}<i class="fas fa-chalkboard-user"></i>{% endif %}
+                                </div>
+                                <div>
+                                    <a href="{% url 'teachers:detail' teacher.pk %}" class="fw-semibold text-decoration-none">{{ teacher.get_full_name }}</a>
+                                    <small class="d-block text-muted">{{ teacher.email|default:"" }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td data-label="Employee No">{{ teacher.employee_number }}</td>
+                        <td data-label="Gender">{{ teacher.get_gender_display }}</td>
+                        <td data-label="Qualification">{{ teacher.qualification|default:"—" }}</td>
+                        <td data-label="Specialization">{{ teacher.specialization|default:"—" }}</td>
+                        <td data-label="Status">
+                            {% if teacher.is_active %}
+                                <span class="badge bg-success-subtle text-success-emphasis">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis">Archived</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end" data-label="Actions">
+                            <div class="btn-group">
+                                <a href="{% url 'teachers:detail' teacher.pk %}" class="btn btn-sm btn-outline-secondary" title="View"><i class="fas fa-eye"></i></a>
+                                <a href="{% url 'teachers:edit' teacher.pk %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-pen"></i></a>
+                                <a href="{% url 'teachers:delete' teacher.pk %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5" data-label="Teacher">
+                            {% include "components/empty_state.html" with icon="fa-chalkboard-user" title="No teachers yet" message="Start by adding your first teacher." %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% if is_paginated %}
+        <div class="card-footer">
+            {% include "components/pagination.html" with page_obj=page_obj %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs %}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card profile-card reveal">
+            <div class="profile-banner"></div>
+            <div class="card-body text-center pt-0">
+                <div class="profile-avatar-wrap">
+                    <div class="user-avatar-lg mx-auto">
+                        {% if teacher.photo %}
+                            <img src="{{ teacher.photo.url }}" alt="{{ teacher.get_full_name }}" class="rounded-circle w-100 h-100 object-fit-cover">
+                        {% else %}
+                            <i class="fas fa-chalkboard-user"></i>
+                        {% endif %}
+                    </div>
+                </div>
+                <h5 class="profile-name mb-0">{{ teacher.get_full_name }}</h5>
+                <p class="profile-username mb-2">{{ teacher.employee_number }}</p>
+                <span class="badge bg-primary-subtle text-primary-emphasis profile-role-badge">{{ teacher.qualification|default:"No qualification" }}</span>
+                <hr class="my-3">
+                <dl class="detail-stack mb-0">
+                    <div class="detail-row"><dt>Gender</dt><dd>{{ teacher.get_gender_display }}</dd></div>
+                    <div class="detail-row"><dt>Date of birth</dt><dd>{{ teacher.date_of_birth|date:"d M Y"|default:"—" }}</dd></div>
+                    <div class="detail-row"><dt>Specialization</dt><dd>{{ teacher.specialization|default:"—" }}</dd></div>
+                    <div class="detail-row"><dt>Date of employment</dt><dd>{{ teacher.date_of_employment|date:"d M Y"|default:"—" }}</dd></div>
+                    <div class="detail-row"><dt>Phone</dt><dd>{{ teacher.phone_number|default:"—" }}</dd></div>
+                    <div class="detail-row"><dt>Email</dt><dd>{{ teacher.email|default:"—" }}</dd></div>
+                    <div class="detail-row"><dt>User account</dt><dd>{{ teacher.user.username|default:"Not linked" }}</dd></div>
+                </dl>
+                <div class="d-grid gap-2 mt-3">
+                    <a href="{% url 'teachers:edit' teacher.pk %}" class="btn btn-outline-primary"><i class="fas fa-pen me-2"></i>Edit Teacher</a>
+                    <a href="{% url 'teachers:assign_class' teacher.pk %}" class="btn btn-outline-success"><i class="fas fa-school me-2"></i>Assign Class</a>
+                    <a href="{% url 'teachers:assign_subject' teacher.pk %}" class="btn btn-outline-success"><i class="fas fa-book me-2"></i>Assign Subject</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <ul class="nav nav-tabs nav-tabs-responsive" id="teacherTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-classes" type="button">Class Assignments</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-subjects" type="button">Subject Assignments</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-documents" type="button">Documents</button>
+            </li>
+        </ul>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="tab-content" id="teacherTabsContent">
+                    <div class="tab-pane fade show active" id="tab-classes" role="tabpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">Class Assignments</h6>
+                            <a href="{% url 'teachers:assign_class' teacher.pk %}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1"></i>Assign</a>
+                        </div>
+                        {% if class_assignments %}
+                            <table class="responsive-table table table-sm align-middle">
+                                    <thead><tr><th>Class</th><th>Year</th><th>Form Teacher</th><th></th></tr></thead>
+                                    <tbody>
+                                        {% for a in class_assignments %}
+                                            <tr>
+                                                <td data-label="Class">{{ a.class_room }}</td>
+                                                <td data-label="Year">{{ a.academic_year }}</td>
+                                                <td data-label="Form Teacher">{% if a.is_form_teacher %}<span class="badge bg-primary-subtle text-primary-emphasis">Yes</span>{% else %}<span class="text-muted">No</span>{% endif %}</td>
+                                                <td class="text-end">
+                                                    <a href="{% url 'teachers:class_assignment_delete' a.pk %}" class="btn btn-sm btn-outline-danger" title="Remove"><i class="fas fa-trash"></i></a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                        {% else %}
+                            <p class="text-muted">No class assignments yet.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-subjects" role="tabpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">Subject Assignments</h6>
+                            <a href="{% url 'teachers:assign_subject' teacher.pk %}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1"></i>Assign</a>
+                        </div>
+                        {% if subject_assignments %}
+                            <table class="responsive-table table table-sm align-middle">
+                                    <thead><tr><th>Subject</th><th>Year</th><th></th></tr></thead>
+                                    <tbody>
+                                        {% for a in subject_assignments %}
+                                            <tr>
+                                                <td data-label="Subject">{{ a.subject }}</td>
+                                                <td data-label="Year">{{ a.academic_year }}</td>
+                                                <td class="text-end">
+                                                    <a href="{% url 'teachers:subject_assignment_delete' a.pk %}" class="btn btn-sm btn-outline-danger" title="Remove"><i class="fas fa-trash"></i></a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                        {% else %}
+                            <p class="text-muted">No subject assignments yet.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-documents" role="tabpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">Documents</h6>
+                            <a href="{% url 'teachers:document_upload' teacher.pk %}" class="btn btn-sm btn-primary"><i class="fas fa-upload me-1"></i>Upload</a>
+                        </div>
+                        {% if documents %}
+                            <ul class="list-group">
+                                {% for doc in documents %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div><i class="fas fa-file me-2 text-primary"></i>{{ doc.title }}</div>
+                                        <a href="{% url 'teachers:document_download' teacher.pk doc.pk %}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-download"></i></a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted">No documents uploaded.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

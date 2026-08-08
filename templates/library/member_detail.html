@@ -1,0 +1,83 @@
+{% extends "base/base.html" %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs %}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Membership</h6>
+                <span class="badge bg-{{ member.member_type|lower }}-subtle text-{{ member.member_type|lower }}-emphasis">{{ member.get_member_type_display }}</span>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Membership No</dt><dd class="col-sm-7">{{ member.membership_number }}</dd>
+                    <dt class="col-sm-5">Name</dt><dd class="col-sm-7">{{ member.get_full_name }}</dd>
+                    <dt class="col-sm-5">Joined On</dt><dd class="col-sm-7">{{ member.joined_on|date:"d M Y" }}</dd>
+                    <dt class="col-sm-5">Expiry</dt><dd class="col-sm-7">{{ member.expiry_date|date:"d M Y"|default:"—" }}</dd>
+                </dl>
+                <hr>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'library:member_toggle' member.pk %}" class="btn btn-outline-secondary">
+                        <i class="fas {% if member.is_active %}fa-box-archive{% else %}fa-rotate-left{% endif %} me-2"></i>
+                        {% if member.is_active %}Archive Membership{% else %}Restore Membership{% endif %}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h6 class="mb-0">Outstanding Fines</h6></div>
+            <table class="responsive-table table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th>Book</th><th class="text-end">Amount</th><th></th></tr></thead>
+                    <tbody>
+                        {% for fine in fines %}
+                            <tr>
+                                <td data-label="Book">{{ fine.issue.inventory_copy.book.title }}</td>
+                                <td class="text-end text-danger fw-semibold" data-label="Amount">GHS {{ fine.amount|floatformat:2 }}</td>
+                                <td class="text-end"><a href="{% url 'library:fine_pay' fine.pk %}" class="btn btn-sm btn-success">Pay</a></td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted py-3" data-label="Book">No outstanding fines.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Issue History</h6>
+                <a href="{% url 'library:issue_add' %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-hand-holding me-1"></i>Issue Book</a>
+            </div>
+            <table class="responsive-table table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Book</th><th>Copy</th><th>Issued On</th><th>Due Date</th><th>Returned</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for issue in issues %}
+                            <tr>
+                                <td data-label="Book">{{ issue.inventory_copy.book.title }}</td>
+                                <td data-label="Copy"><span class="badge bg-light text-dark">{{ issue.inventory_copy.copy_code }}</span></td>
+                                <td data-label="Issued On">{{ issue.issued_on|date:"d M Y" }}</td>
+                                <td data-label="Due Date">{{ issue.due_date|date:"d M Y" }}</td>
+                                <td data-label="Returned">{{ issue.returned_on|date:"d M Y"|default:"—" }}</td>
+                                <td data-label="Status">
+                                    <span class="badge bg-{% if issue.status == 'RETURNED' %}success{% elif issue.status == 'OVERDUE' %}danger{% elif issue.status == 'LOST' %}secondary{% else %}primary{% endif %}-subtle text-{% if issue.status == 'RETURNED' %}success{% elif issue.status == 'OVERDUE' %}danger{% elif issue.status == 'LOST' %}secondary{% else %}primary{% endif %}-emphasis">
+                                        {{ issue.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="6" class="text-center text-muted py-4" data-label="Book">No books issued to this member yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{# Internal toast partial used by alerts.html — do not include directly. #}
+<div class="toast align-items-center text-bg-{{ alert_class }} border-0 mb-2" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="4000">
+    <div class="d-flex">
+        <div class="toast-body">
+            <i class="fas {{ icon }} me-2"></i>{{ message }}
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+</div>

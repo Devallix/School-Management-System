@@ -1,0 +1,43 @@
+{% load core_extras %}
+{% comment %}============================================================
+   Page header component — title, optional subtitle/icon and actions.
+   Usage:
+     {% include "components/page_header.html" with title="Students" subtitle="Manage the student directory" icon="fa-user-graduate" action_url="students:add" action_label="Add Student" action_icon="fa-plus" %}
+   A second action button can be added with action2_url / action2_label / action2_icon.
+   When no icon is supplied it is inferred from the page title.
+   ============================================================{% endcomment %}
+{% if not icon %}
+    {% page_icon_for title as icon %}
+{% endif %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3 page-header">
+    <div class="page-header-titles">
+        {% if icon %}
+            <span class="page-header-icon">
+                <i class="fas {{ icon }}"></i>
+            </span>
+        {% endif %}
+        <div>
+            <h1 class="h3 mb-0 fw-bold">{{ title }}</h1>
+            {% if subtitle %}
+                <p class="text-muted small mb-0 mt-1">{{ subtitle }}</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        {% if action2_url and action2_label %}
+            <a href="{% url action2_url %}" class="btn {{ action2_button_class|default:"btn-outline-primary" }} btn-elevated">
+                {% if action2_icon %}<i class="fas {{ action2_icon }} me-2"></i>{% endif %}{{ action2_label }}
+            </a>
+        {% endif %}
+        {% if action3_url and action3_label %}
+            <a href="{% url action3_url %}" class="btn {{ action3_button_class|default:"btn-outline-primary" }} btn-elevated">
+                {% if action3_icon %}<i class="fas {{ action3_icon }} me-2"></i>{% endif %}{{ action3_label }}
+            </a>
+        {% endif %}
+        {% if action_url and action_label %}
+            <a href="{% url action_url %}" class="btn btn-primary btn-elevated">
+                {% if action_icon %}<i class="fas {{ action_icon }} me-2"></i>{% endif %}{{ action_label }}
+            </a>
+        {% endif %}
+    </div>
+</div>

@@ -1,0 +1,82 @@
+{% extends "base/base.html" %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs action_url="library:book_add" action_label="Add Book" action_icon="fa-plus" %}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-5">
+                <label for="q" class="form-label small mb-1">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" name="q" id="q" class="form-control" placeholder="Search title, ISBN or author" value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="category" class="form-label small mb-1">Category</label>
+                <select name="category" id="category" class="form-select">
+                    <option value="">All</option>
+                    {% for category in categories %}
+                        <option value="{{ category.pk }}" {% if category_filter == category.pk|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+            <div class="col-6 col-md-2">
+                <a href="{% url 'library:catalogue_export' %}" class="btn btn-outline-secondary w-100"><i class="fas fa-download me-1"></i>CSV</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for book in books %}
+        <div class="col-sm-6 col-lg-4 col-xl-3">
+            <div class="card h-100 book-card">
+                <div class="book-cover text-center d-flex align-items-center justify-content-center">
+                    {% if book.cover %}
+                        <img src="{{ book.cover.url }}" alt="{{ book.title }}" class="img-fluid" style="max-height: 160px; object-fit: cover;">
+                    {% else %}
+                        <i class="fas fa-book-open text-primary opacity-50" style="font-size: 3rem;"></i>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title mb-1">{{ book.title }}</h6>
+                    {% if book.author_names %}<small class="text-muted d-block mb-2">{{ book.author_names }}</small>{% endif %}
+                    {% if book.category %}<span class="badge bg-secondary-subtle text-secondary-emphasis mb-2">{{ book.category.name }}</span>{% endif %}
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <small class="text-muted">
+                            {% if book.available_copies > 0 %}
+                                <span class="text-success">{{ book.available_copies }} available</span>
+                            {% else %}
+                                <span class="text-danger">Out of stock</span>
+                            {% endif %}
+                            <span class="ms-2">/ {{ book.total_copies }}</span>
+                        </small>
+                        <a href="{% url 'library:book_detail' book.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    {% include "components/empty_state.html" with icon="fa-book" title="No books found" message="Add a book to the catalogue to get started." %}
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+    <div class="mt-4">
+        {% include "components/pagination.html" with page_obj=page_obj %}
+    </div>
+{% endif %}
+{% endblock %}

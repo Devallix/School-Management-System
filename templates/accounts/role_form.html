@@ -1,0 +1,99 @@
+{% extends "base/base.html" %}
+{% load static crispy_forms_tags %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% if role %}
+    {% include "components/page_header.html" with title="Edit Role" icon="fa-user-tag" subtitle="Update the role name and its dashboard permissions" breadcrumbs=page_breadcrumbs %}
+{% else %}
+    {% include "components/page_header.html" with title="Add Role" icon="fa-user-tag" subtitle="Create a group and choose which dashboard features it can access" breadcrumbs=page_breadcrumbs %}
+{% endif %}
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="row g-4">
+        <div class="col-12 col-lg-5">
+            <div class="card reveal h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Role Details</h5>
+                </div>
+                <div class="card-body">
+                    {{ form.name|as_crispy_field }}
+                    {{ form.description|as_crispy_field }}
+                    {% if role and role.users.count %}
+                        <div class="alert alert-info small mb-0">
+                            <i class="fas fa-users me-1"></i>
+                            This role is assigned to <strong>{{ role.users.count }}</strong> user(s).
+                            Changes to permissions apply to them immediately.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-7">
+            <div class="card reveal h-100">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h5 class="mb-0"><i class="fas fa-shield-halved me-2"></i>Dashboard Permissions</h5>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="selectAllPerms">Select all</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="clearAllPerms">Clear all</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if form.permissions.errors %}
+                        <div class="alert alert-danger">{{ form.permissions.errors }}</div>
+                    {% endif %}
+                    <p class="text-muted small">{{ form.permissions.help_text }}</p>
+                    {% regroup form.permissions.field.queryset by content_type.app_label as permission_groups %}
+                    <div class="row g-3">
+                        {% for group in permission_groups %}
+                            <div class="col-12">
+                                <h6 class="text-uppercase text-muted small fw-bold border-bottom pb-1 mb-2">
+                                    {{ group.grouper|capfirst }}
+                                </h6>
+                                <div class="row">
+                                    {% for permission in group.list %}
+                                        <div class="col-12 col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox"
+                                                       name="permissions" value="{{ permission.id }}"
+                                                       id="perm-{{ permission.id }}"
+                                                       {% if permission.id|stringformat:"s" in selected_permissions %}checked{% endif %}>
+                                                <label class="form-check-label small" for="perm-{{ permission.id }}">
+                                                    {{ permission.name }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <button type="submit" class="btn btn-primary btn-elevated">
+            <i class="fas fa-save me-2"></i>{% if role %}Save Changes{% else %}Create Role{% endif %}
+        </button>
+        <a href="{% url cancel_url_name %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+<script>
+(function () {
+    const boxes = document.querySelectorAll('input[name="permissions"]');
+    document.getElementById('selectAllPerms').addEventListener('click', function () {
+        boxes.forEach(function (box) { box.checked = true; });
+    });
+    document.getElementById('clearAllPerms').addEventListener('click', function () {
+        boxes.forEach(function (box) { box.checked = false; });
+    });
+})();
+</script>
+{% endblock %}

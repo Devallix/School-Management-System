@@ -1,0 +1,218 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs %}
+
+{% if not teacher and not is_overview %}
+    <div class="alert alert-warning">
+        <i class="fas fa-circle-info me-2"></i>
+        You do not have a teacher profile linked to your account yet. Contact the administrator
+        to link you to your teacher record.
+    </div>
+{% endif %}
+
+{% if teacher %}
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card profile-card h-100 reveal">
+            <div class="profile-banner"></div>
+            <div class="card-body text-center pt-0">
+                <div class="profile-avatar-wrap">
+                    <div class="user-avatar-lg mx-auto">
+                        {% if teacher.photo %}
+                            <img src="{{ teacher.photo.url }}" alt="{{ teacher.get_full_name }}" class="rounded-circle w-100 h-100 object-fit-cover">
+                        {% else %}
+                            <i class="fas fa-chalkboard-user"></i>
+                        {% endif %}
+                    </div>
+                </div>
+                <h5 class="profile-name mb-0">{{ teacher.get_full_name }}</h5>
+                <p class="profile-username mb-2">{{ teacher.employee_number }}</p>
+                <span class="badge bg-primary-subtle text-primary-emphasis profile-role-badge">{{ teacher.qualification|default:"No qualification" }}</span>
+                <hr class="my-3">
+                <dl class="detail-stack mb-0">
+                    <div class="detail-row"><dt>Gender</dt><dd>{{ teacher.get_gender_display|default:"—" }}</dd></div>
+                    <div class="detail-row"><dt>Specialization</dt><dd>{{ teacher.specialization|default:"—" }}</dd></div>
+                    <div class="detail-row"><dt>Phone</dt><dd>{{ teacher.phone_number|default:"—" }}</dd></div>
+                    <div class="detail-row"><dt>Email</dt><dd>{{ teacher.email|default:"—" }}</dd></div>
+                </dl>
+                {% if current_term %}
+                    <span class="badge bg-success-subtle text-success-emphasis mt-3">
+                        <i class="fas fa-calendar me-1"></i>{{ current_term }}
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="row g-3">
+            <div class="col-12 col-sm-6 col-md-3">
+                {% include "components/stat_card.html" with title="My Classes" value=class_assignments|length icon="fa-school" color="primary" %}
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+                {% include "components/stat_card.html" with title="My Subjects" value=subjects|length icon="fa-book" color="info" %}
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+                {% include "components/stat_card.html" with title="Students" value=students_total icon="fa-user-graduate" color="success" %}
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+                {% include "components/stat_card.html" with title="Form Classes" value=form_teacher_class_ids|length icon="fa-star" color="warning" %}
+            </div>
+        </div>
+
+        <div class="card mt-3 reveal">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="fas fa-bolt me-2 text-warning"></i>Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'attendance:take' %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-calendar-check me-1"></i>Take Attendance
+                    </a>
+                    <a href="{% url 'results:record_session' %}" class="btn btn-outline-success btn-sm">
+                        <i class="fas fa-file-pen me-1"></i>Enter Results
+                    </a>
+                    {% for assignment in class_assignments %}
+                        <a href="{% url 'teacher_workspace:class_roster' assignment.class_room.pk %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-users me-1"></i>{{ assignment.class_room }} Roster
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% elif is_overview %}
+<div class="alert alert-info">
+    <i class="fas fa-eye me-2"></i>
+    You are viewing a school-wide overview. Link a teacher profile to your account to see your own classes, subjects, and students.
+</div>
+<div class="row g-4 mb-4">
+    <div class="col-12 col-sm-6 col-md-3">
+        {% include "components/stat_card.html" with title="Classes" value=classes_total icon="fa-school" color="primary" %}
+    </div>
+    <div class="col-12 col-sm-6 col-md-3">
+        {% include "components/stat_card.html" with title="Subjects" value=subjects|length icon="fa-book" color="info" %}
+    </div>
+    <div class="col-12 col-sm-6 col-md-3">
+        {% include "components/stat_card.html" with title="Students" value=students_total icon="fa-user-graduate" color="success" %}
+    </div>
+    <div class="col-12 col-sm-6 col-md-3">
+        {% include "components/stat_card.html" with title="Teachers" value=teachers_total icon="fa-chalkboard-user" color="warning" %}
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4 mt-2">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-school me-2 text-primary"></i>{% if is_overview %}All Classes{% else %}My Classes{% endif %}
+                    {% if academic_year %}<span class="text-muted small">— {{ academic_year }}</span>{% endif %}
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if class_assignments %}
+                    <div class="list-group">
+                        {% for assignment in class_assignments %}
+                            <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <strong>{{ assignment.class_room }}</strong>
+                                    <small class="d-block text-muted">
+                                        {{ assignment.class_room.level }}
+                                        {% if is_overview %}
+                                            <span class="badge bg-info-subtle text-info-emphasis ms-1">{{ assignment.teacher.get_full_name|default:assignment.teacher }}</span>
+                                        {% endif %}
+                                        {% if assignment.is_form_teacher %}
+                                            <span class="badge bg-warning-subtle text-warning-emphasis ms-1">Form Teacher</span>
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-success-subtle text-success-emphasis">{{ assignment.students_count }} students</span>
+                                    <div class="btn-group">
+                                        <a href="{% url 'teacher_workspace:class_roster' assignment.class_room.pk %}"
+                                           class="btn btn-sm btn-outline-primary" title="View roster">
+                                            <i class="fas fa-users"></i> Roster
+                                        </a>
+                                        <a href="{% url 'attendance:take_class' assignment.class_room.pk %}"
+                                           class="btn btn-sm btn-outline-secondary" title="Take attendance">
+                                            <i class="fas fa-calendar-check"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {% if is_overview %}
+                        {% include "components/empty_state.html" with icon="fa-school" title="No class assignments" message="No classes have been assigned for this academic year yet." %}
+                    {% else %}
+                        {% include "components/empty_state.html" with icon="fa-school" title="No class assignments" message="You are not assigned to any class yet. Contact the administrator to assign you to a class." %}
+                    {% endif %}
+                {% endif %}            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-book me-2 text-info"></i>{% if is_overview %}All Subjects{% else %}My Subjects{% endif %}</h6>
+            </div>
+            <div class="card-body">
+                {% if subjects %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for assignment in subjects %}
+                            <span class="badge bg-primary-subtle text-primary-emphasis p-2" title="{{ assignment.academic_year }}">
+                                {{ assignment.subject.name }}
+                                {% if assignment.subject.is_core %}<span class="badge bg-danger-subtle text-danger-emphasis ms-1">Core</span>{% endif %}
+                            </span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {% include "components/empty_state.html" with icon="fa-book" title="No subject assignments" message="You are not assigned to any subject yet. Contact the administrator to assign subjects to you." %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0"><i class="fas fa-user-graduate me-2 text-success"></i>{% if is_overview %}All Students{% else %}My Students{% endif %}</h6>
+        {% if students_total > 12 %}<span class="text-muted small">Showing {{ students|length }} of {{ students_total }}</span>{% endif %}
+    </div>
+    <table class="responsive-table table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Admission No</th>
+                    <th>Student</th>
+                    <th>Class</th>
+                    <th>Gender</th>
+                    <th>Phone</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for enrollment in students %}
+                    <tr>
+                        <td data-label="Admission No">{{ enrollment.student.admission_number }}</td>
+                        <td data-label="Student">{{ enrollment.student.get_full_name }}</td>
+                        <td data-label="Class">{{ enrollment.class_room }}</td>
+                        <td data-label="Gender">{{ enrollment.student.get_gender_display }}</td>
+                        <td data-label="Phone">{{ enrollment.student.phone_number|default:"—" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5" data-label="Admission No">
+                            {% include "components/empty_state.html" with icon="fa-user-graduate" title="No students yet" message="Students enrolled in your classes will appear here." %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+</div>
+{% endblock %}

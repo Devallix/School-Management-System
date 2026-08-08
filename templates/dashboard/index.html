@@ -1,0 +1,355 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Dashboard | EECSMS{% endblock %}
+
+{% block content %}
+<!-- Greeting hero -->
+<section class="dash-hero mb-4 reveal">
+    <div class="dash-hero-glow dash-hero-glow-1"></div>
+    <div class="dash-hero-glow dash-hero-glow-2"></div>
+    <div class="dash-hero-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="dash-hero-kicker"><i class="fas fa-graduation-cap"></i>Command Center</span>
+            <h1 class="dash-hero-title mb-1">Welcome back, {{ request.user.get_full_name|default:request.user.username }}</h1>
+            <p class="dash-hero-sub mb-0">Here's what's happening across the school today.</p>
+        </div>
+        <div class="dash-hero-tools d-flex align-items-center gap-2">
+            <span class="dash-hero-date d-none d-md-inline-flex align-items-center gap-1">
+                <i class="fas fa-calendar-day"></i>{% now "D, j M Y" %}
+            </span>
+            <a href="{% url 'students:add' %}" class="btn btn-light btn-elevated d-none d-md-inline-flex align-items-center gap-2">
+                <i class="fas fa-user-plus"></i>New Student
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Key performance indicators -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-md-4 col-xl-3">
+        {% include "components/stat_card.html" with title="Students" value=stats.students icon="fa-user-graduate" color="primary" description="Active enrollment" animate=0 %}
+    </div>
+    <div class="col-12 col-sm-6 col-md-4 col-xl-3">
+        {% include "components/stat_card.html" with title="Teachers" value=stats.teachers icon="fa-chalkboard-user" color="success" description="Teaching staff" animate=60 %}
+    </div>
+    <div class="col-12 col-sm-6 col-md-4 col-xl-3">
+        {% include "components/stat_card.html" with title="Fees Collected" value=stats.collected_fees icon="fa-coins" color="warning" description="Payments on record" animate=120 %}
+    </div>
+    <div class="col-12 col-sm-6 col-md-4 col-xl-3">
+        {% include "components/stat_card.html" with title="Attendance Today" value=stats.attendance_today icon="fa-calendar-check" color="info" description="Marks recorded today" animate=180 %}
+    </div>
+</div>
+
+<!-- Charts row -->
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="card h-100 reveal" data-reveal-delay="0">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h5 class="mb-0"><i class="fas fa-chart-area me-2 text-primary"></i>Weekly Attendance</h5>
+                <span class="badge badge-soft-primary">Last 7 days</span>
+            </div>
+            <div class="card-body">
+                <canvas id="attendanceChart" height="110"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="card h-100 reveal" data-reveal-delay="80">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h5 class="mb-0"><i class="fas fa-venus-mars me-2 text-primary"></i>Student Ratio</h5>
+            </div>
+            <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                <div class="doughnut-wrap">
+                    <canvas id="genderChart" height="150"></canvas>
+                </div>
+                <div class="doughnut-legend d-flex flex-wrap justify-content-center gap-3 mt-3" id="genderLegend"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-0">
+    <div class="col-12 col-lg-5">
+        <div class="card h-100 reveal" data-reveal-delay="0">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-users-between-lines me-2 text-primary"></i>Class Population</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="classChart" height="130"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-7">
+        <div class="card h-100 reveal" data-reveal-delay="80">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt me-2 text-primary"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-2 dashboard-actions">
+                    {% for action in quick_actions %}
+                        <div class="col-6 col-xl-4">
+                            <a href="{% url action.url %}" class="btn btn-outline-secondary quick-action w-100 text-start">
+                                <span class="quick-action-icon"><i class="fas {{ action.icon }}"></i></span>
+                                <span class="quick-action-label">{{ action.label }}</span>
+                            </a>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted mb-0">No quick actions available for your role.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-0">
+    <div class="col-12 col-lg-5">
+        <div class="card h-100 reveal" data-reveal-delay="0">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h5 class="mb-0"><i class="fas fa-file-signature me-2 text-primary"></i>Admissions by Status</h5>
+                <span class="badge badge-soft-primary">{{ stats.pending_admissions }} pending</span>
+            </div>
+            <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                <div class="doughnut-wrap">
+                    <canvas id="admissionChart" height="150"></canvas>
+                </div>
+                <div class="doughnut-legend d-flex flex-wrap justify-content-center gap-3 mt-3" id="admissionLegend"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-0">
+    <div class="col-12 col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h5 class="mb-0"><i class="fas fa-clock-rotate-left me-2 text-primary"></i>Recent Activity</h5>
+                <i class="fas fa-ellipsis text-muted"></i>
+            </div>
+            <div class="card-body p-0">
+                {% if activity %}
+                    <ul class="list-group list-group-flush px-3 py-2">
+                        {% for entry in activity %}
+                            <li class="list-group-item border-0 feed-item">
+                                <span class="feed-avatar {% cycle 'feed-avatar-1' 'feed-avatar-2' 'feed-avatar-3' 'feed-avatar-4' %}">
+                                    {{ entry.user.first_name|first|default:"S" }}
+                                </span>
+                                <div class="feed-body">
+                                    <div class="feed-title small">{{ entry.description|default:"&mdash;" }}</div>
+                                    <div class="feed-sub">{{ entry.user.get_full_name|default:"System" }}</div>
+                                </div>
+                                <span class="feed-time">{{ entry.timestamp|date:"d M, H:i" }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    {% include "components/empty_state.html" with icon="fa-clock" title="No activity yet" message="System activity will appear here as actions are performed." %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-5">
+        <div class="card h-100 reveal" data-reveal-delay="120">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-right-to-bracket me-2 text-primary"></i>Recent Logins</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if logins %}
+                    <ul class="list-group list-group-flush px-3 py-2">
+                        {% for entry in logins %}
+                            <li class="list-group-item border-0 feed-item">
+                                <span class="feed-avatar {% cycle 'feed-avatar-1' 'feed-avatar-2' 'feed-avatar-3' 'feed-avatar-4' %}">
+                                    {{ entry.user.first_name|first|default:"U" }}
+                                </span>
+                                <div class="feed-body">
+                                    <div class="feed-title small">
+                                        {% if entry.user %}{{ entry.user.get_full_name|default:entry.user.username }}{% else %}Unknown user{% endif %}
+                                    </div>
+                                    <div class="feed-sub">
+                                        {% if entry.user %}{{ entry.user.display_role|default:"User" }}{% else %}User{% endif %}
+                                        {% if entry.ip_address %} &middot; IP: {{ entry.ip_address }}{% endif %}
+                                    </div>
+                                </div>
+                                <span class="feed-time">{{ entry.timestamp|date:"d M, H:i" }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    {% include "components/empty_state.html" with icon="fa-right-to-bracket" title="No logins recorded" message="Successful logins will appear here." %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+    const palette = {
+        primary: "#4a1b1b", accent: "#C65353", soft: "#E5B4B4",
+        success: "#10B981", warning: "#F59E0B", danger: "#EF4444", info: "#3B82F6",
+    };
+
+    const chartFont = "'Inter', 'Poppins', sans-serif";
+    const tooltipStyle = {
+        backgroundColor: "#4a1b1b",
+        titleColor: "#ffffff",
+        titleFont: { family: chartFont, weight: "600" },
+        bodyFont: { family: chartFont, size: 12 },
+        padding: 10,
+        cornerRadius: 10,
+        displayColors: false,
+    };
+
+    function labelSeries(rows) { return rows.map(r => r.label); }
+    function valueSeries(rows) { return rows.map(r => r.value); }
+
+    function buildLegend(id, labels, colors) {
+        const legend = document.getElementById(id);
+        if (!legend) return;
+        legend.innerHTML = "";
+        labels.forEach((label, i) => {
+            const item = document.createElement("div");
+            item.className = "doughnut-legend-item";
+            item.innerHTML = '<span class="doughnut-dot" style="background:' + colors[i % colors.length] + '"></span>' + label;
+            legend.appendChild(item);
+        });
+    }
+
+    // Center total inside doughnut/pie charts.
+    const centerText = {
+        id: "centerText",
+        afterDatasetsDraw(chart) {
+            const meta = chart.getDatasetMeta(0);
+            if (!meta.data || !meta.data.length) return;
+            const { ctx, chartArea: { left, top, right, bottom } } = chart;
+            const x = (left + right) / 2;
+            const y = (top + bottom) / 2;
+            const values = chart.data.datasets[0].data;
+            const total = values.reduce((a, b) => a + b, 0);
+            ctx.save();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = "700 24px Inter, Poppins, sans-serif";
+            ctx.fillStyle = "#1F2937";
+            ctx.fillText(String(total), x, y - 9);
+            ctx.font = "600 11px Inter, Poppins, sans-serif";
+            ctx.fillStyle = "#6B7280";
+            ctx.fillText("total", x, y + 14);
+            ctx.restore();
+        },
+    };
+
+    // Weekly attendance (area line with gradient)
+    const attendanceEl = document.getElementById("attendanceChart");
+    if (attendanceEl) {
+        const grad = attendanceEl.getContext("2d").createLinearGradient(0, 0, 0, 320);
+        grad.addColorStop(0, "rgba(198, 83, 83, 0.32)");
+        grad.addColorStop(1, "rgba(198, 83, 83, 0.01)");
+        new Chart(attendanceEl, {
+            type: "line",
+            data: {
+                labels: labelSeries({{ attendance_chart|safe }}),
+                datasets: [{
+                    label: "Attendance",
+                    data: valueSeries({{ attendance_chart|safe }}),
+                    borderColor: palette.accent,
+                    backgroundColor: grad,
+                    fill: true,
+                    tension: 0.42,
+                    borderWidth: 3,
+                    pointBackgroundColor: "#ffffff",
+                    pointBorderColor: palette.accent,
+                    pointBorderWidth: 2.5,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: tooltipStyle },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: "rgba(74, 27, 27, 0.06)", drawTicks: false }, border: { display: false }, ticks: { font: { family: chartFont } } },
+                    x: { grid: { display: false }, border: { display: false }, ticks: { font: { family: chartFont } } },
+                },
+            },
+        });
+    }
+
+    // Class population (bars with vertical gradient)
+    const classEl = document.getElementById("classChart");
+    if (classEl) {
+        const grad = classEl.getContext("2d").createLinearGradient(0, 0, 0, 220);
+        grad.addColorStop(0, "#C65353");
+        grad.addColorStop(1, "#7F1D1D");
+        new Chart(classEl, {
+            type: "bar",
+            data: {
+                labels: labelSeries({{ class_chart|safe }}),
+                datasets: [{
+                    label: "Students",
+                    data: valueSeries({{ class_chart|safe }}),
+                    backgroundColor: grad,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.8,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: tooltipStyle },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: "rgba(74, 27, 27, 0.06)", drawTicks: false }, border: { display: false }, ticks: { font: { family: chartFont } } },
+                    x: { grid: { display: false }, border: { display: false }, ticks: { font: { family: chartFont }, maxRotation: 0, autoSkip: false } },
+                },
+            },
+        });
+    }
+
+    // Student ratio (doughnut)
+    const genderEl = document.getElementById("genderChart");
+    if (genderEl) {
+        const genderLabels = labelSeries({{ gender_chart|safe }});
+        const genderValues = valueSeries({{ gender_chart|safe }});
+        const genderColors = [palette.primary, palette.accent, palette.soft];
+        new Chart(genderEl, {
+            type: "doughnut",
+            data: { labels: genderLabels, datasets: [{ data: genderValues, backgroundColor: genderColors, borderWidth: 4, borderColor: "#ffffff", hoverOffset: 8, borderRadius: 4 }] },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "70%",
+                layout: { padding: 8 },
+                plugins: { legend: { display: false }, tooltip: tooltipStyle },
+            },
+            plugins: [centerText],
+        });
+        buildLegend("genderLegend", genderLabels, genderColors);
+    }
+
+    // Admissions by status (pie)
+    const admissionEl = document.getElementById("admissionChart");
+    if (admissionEl) {
+        const admissionLabels = labelSeries({{ admission_chart|safe }});
+        const admissionValues = valueSeries({{ admission_chart|safe }});
+        const admissionColors = ["#7F1D1D", "#C65353", "#E5B4B4", "#8E9A83"];
+        new Chart(admissionEl, {
+            type: "pie",
+            data: { labels: admissionLabels, datasets: [{ data: admissionValues, backgroundColor: admissionColors, borderWidth: 4, borderColor: "#ffffff", hoverOffset: 8 }] },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: { padding: 8 },
+                plugins: { legend: { display: false }, tooltip: tooltipStyle },
+            },
+            plugins: [centerText],
+        });
+        buildLegend("admissionLegend", admissionLabels, admissionColors);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% load static %}
+{% comment %}============================================================
+   Alerts component — renders Django messages as Bootstrap toasts.
+   Usage: {% include "components/alerts.html" %}
+   ============================================================{% endcomment %}
+{% if messages %}
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+        {% for message in messages %}
+            {% if message.tags == 'success' %}
+                {% with icon='fa-circle-check' alert_class='success' %}
+                    {% include "components/_toast.html" with message=message icon=icon alert_class=alert_class %}
+                {% endwith %}
+            {% elif message.tags == 'error' %}
+                {% with icon='fa-circle-exclamation' alert_class='danger' %}
+                    {% include "components/_toast.html" with message=message icon=icon alert_class=alert_class %}
+                {% endwith %}
+            {% elif message.tags == 'warning' %}
+                {% with icon='fa-triangle-exclamation' alert_class='warning' %}
+                    {% include "components/_toast.html" with message=message icon=icon alert_class=alert_class %}
+                {% endwith %}
+            {% else %}
+                {% with icon='fa-circle-info' alert_class='info' %}
+                    {% include "components/_toast.html" with message=message icon=icon alert_class=alert_class %}
+                {% endwith %}
+            {% endif %}
+        {% endfor %}
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".toast").forEach(function (el) {
+                bootstrap.Toast.getOrCreateInstance(el).show();
+            });
+        });
+    </script>
+{% endif %}

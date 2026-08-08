@@ -1,0 +1,27 @@
+{% comment %}============================================================
+   Row action dropdown component
+   Usage:
+     {% include "components/action_buttons.html" with actions=actions %}
+   where actions is a list of (label, url, icon, extra_class_or_None)
+   tuples. Example:
+     actions = [("View", "students:detail", "fa-eye", None),
+                ("Edit", "students:update", "fa-pen", None),
+                ("Archive", "students:archive", "fa-box-archive", "text-danger")]
+   ============================================================{% endcomment %}
+{% if actions %}
+    <div class="dropdown">
+        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-ellipsis-vertical"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            {% for label, url, icon, extra in actions %}
+                <li>
+                    <a class="dropdown-item {% if extra %}{{ extra }}{% endif %}" href="{{ url }}">
+                        <i class="fas {{ icon }} me-2"></i>{{ label }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}

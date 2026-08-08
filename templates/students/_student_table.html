@@ -1,0 +1,43 @@
+{% for student in object_list %}
+    <tr>
+        <td>
+            <div class="d-flex align-items-center">
+                <div class="user-avatar me-2">
+                    {% if student.photo %}<img src="{{ student.photo.url }}" alt="" class="rounded-circle w-100 h-100 object-fit-cover">
+                    {% else %}<i class="fas fa-user-graduate"></i>{% endif %}
+                </div>
+                <div>
+                    <a href="{% url 'students:detail' student.pk %}" class="fw-semibold text-decoration-none">{{ student.get_full_name }}</a>
+                    <small class="d-block text-muted">{{ student.email|default:"" }}</small>
+                </div>
+            </div>
+        </td>
+        <td>{{ student.admission_number }}</td>
+        <td>{{ student.get_gender_display }}</td>
+        <td>{{ student.current_class|default:"—" }}</td>
+        <td>
+            {% if student.is_active %}
+                <span class="badge bg-success-subtle text-success-emphasis">Active</span>
+            {% else %}
+                <span class="badge bg-secondary-subtle text-secondary-emphasis">Archived</span>
+            {% endif %}
+        </td>
+        <td class="text-end">
+            <div class="btn-group">
+                <a href="{% url 'students:detail' student.pk %}" class="btn btn-sm btn-outline-secondary" title="View"><i class="fas fa-eye"></i></a>
+                <a href="{% url 'students:edit' student.pk %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-pen"></i></a>
+                <a href="{% url 'students:delete' student.pk %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></a>
+            </div>
+        </td>
+    </tr>
+{% empty %}
+    <tr>
+        <td colspan="6" class="text-center py-5">
+            {% if query %}
+                {% include "components/empty_state.html" with icon="fa-magnifying-glass" title="No students found" message="No students match your search." %}
+            {% else %}
+                {% include "components/empty_state.html" with icon="fa-user-graduate" title="No students yet" message="Start by adding your first student." %}
+            {% endif %}
+        </td>
+    </tr>
+{% endfor %}

@@ -1,0 +1,112 @@
+{% extends "base/base.html" %}
+{% load static core_extras %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% if add_url_name %}
+    {% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs action_url=add_url_name action_label="Add" action_icon="fa-plus" action2_url=delete_all_url_name action2_label="Delete All" action2_icon="fa-trash" action2_button_class="btn-outline-danger" %}
+{% else %}
+    {% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs %}
+{% endif %}
+
+<div class="card">
+    {% if search_fields or filter_choices %}
+        <div class="card-header">
+            <form method="get" class="row g-2 align-items-end">
+                {% if search_fields %}
+                    <div class="col-12 col-md-4">
+                        <label for="q" class="form-label small mb-1">Search</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" name="q" id="q" class="form-control"
+                                   placeholder="Search {{ page_title|lower }}" value="{{ query }}">
+                        </div>
+                    </div>
+                {% endif %}
+                {% for field, choices in filter_choices.items %}
+                    <div class="col-6 col-md-3">
+                        <label for="f-{{ field }}" class="form-label small mb-1">{{ field|capfirst }}</label>
+                        <select name="{{ field }}" id="f-{{ field }}" class="form-select">
+                            <option value="">All</option>
+                            {% for value, label in choices %}
+                                <option value="{{ value }}" {% if filter_values|get_item:field == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endfor %}
+                {% if search_fields or filter_choices %}
+                    <div class="col-12 col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Filter</button>
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+    {% endif %}
+    <table class="responsive-table table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    {% for heading, _ in columns %}
+                        <th>{{ heading }}</th>
+                    {% endfor %}
+                    {% if row_urls %}
+                        <th class="text-end">Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for obj in object_list %}
+                    <tr>
+                        {% for _, path in columns %}
+                            <td data-label="{{ heading }}">
+                                {% if path == "is_active" %}
+                                    {% if obj.is_active %}
+                                        <span class="badge bg-success-subtle text-success-emphasis">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary-emphasis">Archived</span>
+                                    {% endif %}
+                                {% elif path == "get_full_name" %}
+                                    <div class="fw-semibold">{{ obj|get_attr:path }}</div>
+                                    {% if obj.username %}<small class="text-muted">@{{ obj.username }}</small>{% endif %}
+                                {% else %}
+                                    {{ obj|get_attr:path }}
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                        {% if row_urls %}
+                            <td class="text-end" data-label="Actions">
+                                <div class="btn-group">
+                                    {% if row_urls.detail %}
+                                        <a href="{% url row_urls.detail obj.pk %}" class="btn btn-sm btn-outline-secondary" title="View"><i class="fas fa-eye"></i></a>
+                                    {% endif %}
+                                    {% if row_urls.edit %}
+                                        <a href="{% url row_urls.edit obj.pk %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-pen"></i></a>
+                                    {% endif %}
+                                    {% if row_urls.toggle %}
+                                        <a href="{% url row_urls.toggle obj.pk %}" class="btn btn-sm btn-outline-{% if obj.is_active %}secondary{% else %}success{% endif %}" title="{% if obj.is_active %}Archive{% else %}Restore{% endif %}">
+                                            <i class="fas {% if obj.is_active %}fa-box-archive{% else %}fa-rotate-left{% endif %}"></i>
+                                        </a>
+                                    {% endif %}
+                                    {% if row_urls.delete %}
+                                        <a href="{% url row_urls.delete obj.pk %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="{{ columns|length|add:1 }}" class="text-center py-5" data-label="{{ heading }}">
+                            {% include "components/empty_state.html" with icon="fa-inbox" title="Nothing here yet" message="No records found." %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% if is_paginated %}
+        <div class="card-footer">
+            {% include "components/pagination.html" with page_obj=page_obj %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base/base.html" %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs action_url="results:record_session" action_label="Record Results" action_icon="fa-pen-to-square" %}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-2">
+            <div class="col-12 col-md-4">{{ filter_form.examination }}</div>
+            <div class="col-6 col-md-2">{{ filter_form.class_room }}</div>
+            <div class="col-6 col-md-2">{{ filter_form.subject }}</div>
+            <div class="col-6 col-md-2"><button type="submit" form="resultFilter" class="btn btn-primary w-100">Filter</button></div>
+            <div class="col-6 col-md-2"><a href="{% url 'results:export' %}" class="btn btn-outline-secondary w-100"><i class="fas fa-download me-1"></i>Export</a></div>
+        </div>
+        <form id="resultFilter" method="get"></form>
+    </div>
+</div>
+
+<div class="card">
+    <table class="responsive-table table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Student</th>
+                    <th>Examination</th>
+                    <th>Class</th>
+                    <th>Subject</th>
+                    <th>Class Score</th>
+                    <th>Exam Score</th>
+                    <th class="text-end">Total</th>
+                    <th>Grade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in results %}
+                    <tr>
+                        <td data-label="Student">
+                            <a href="{% url 'results:student_report' result.student.pk %}" class="text-decoration-none">{{ result.student.get_full_name }}</a>
+                            <small class="d-block text-muted">{{ result.student.admission_number }}</small>
+                        </td>
+                        <td data-label="Examination">{{ result.examination }}</td>
+                        <td data-label="Class">{{ result.class_room }}</td>
+                        <td data-label="Subject">{{ result.subject }}</td>
+                        <td data-label="Class Score">{{ result.class_score }}</td>
+                        <td data-label="Exam Score">{{ result.exam_score }}</td>
+                        <td class="text-end fw-semibold" data-label="Total">{{ result.total_score }}</td>
+                        <td data-label="Grade"><span class="badge bg-primary-subtle text-primary-emphasis">{{ result.grade }}</span></td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5" data-label="Student">
+                            {% include "components/empty_state.html" with icon="fa-file-pen" title="No results" message="Record results to see them listed here." %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% if is_paginated %}
+        <div class="card-footer">
+            {% include "components/pagination.html" with page_obj=page_obj %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

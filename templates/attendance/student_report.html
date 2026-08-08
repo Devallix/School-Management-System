@@ -1,0 +1,71 @@
+{% extends "base/base.html" %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Attendance Report" icon="fa-calendar-check" subtitle="Student attendance summary — printable" breadcrumbs=page_breadcrumbs %}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card profile-card reveal">
+            <div class="profile-banner"></div>
+            <div class="card-body text-center pt-0">
+                <div class="profile-avatar-wrap">
+                    <div class="user-avatar-lg mx-auto">
+                        {% if student.photo %}
+                            <img src="{{ student.photo.url }}" alt="{{ student.get_full_name }}" class="rounded-circle w-100 h-100 object-fit-cover">
+                        {% else %}
+                            <i class="fas fa-user-graduate"></i>
+                        {% endif %}
+                    </div>
+                </div>
+                <h5 class="profile-name mb-0">{{ student.get_full_name }}</h5>
+                <p class="profile-username mb-2">{{ student.admission_number }} · {{ student.current_class|default:"Not enrolled" }}</p>
+                <hr class="my-3">
+                <dl class="detail-stack mb-0">
+                    <div class="detail-row"><dt>Present</dt><dd class="text-success">{{ summary.present }}</dd></div>
+                    <div class="detail-row"><dt>Absent</dt><dd class="text-danger">{{ summary.absent }}</dd></div>
+                    <div class="detail-row"><dt>Late</dt><dd class="text-warning">{{ summary.late }}</dd></div>
+                    <div class="detail-row"><dt>Excused</dt><dd class="text-info">{{ summary.excused }}</dd></div>
+                    <div class="detail-row"><dt>Total days</dt><dd>{{ summary.total }}</dd></div>
+                    <div class="detail-row"><dt>Attendance rate</dt><dd class="fw-bold">{{ summary.attendance_rate }}%</dd></div>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card reveal" data-reveal-delay="80">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="fas fa-clock-rotate-left me-2"></i>Recent Records{% if term %} — {{ term.name }}{% endif %}</h6>
+                <button class="btn btn-sm btn-primary btn-elevated" onclick="window.print()"><i class="fas fa-print me-1"></i>Print</button>
+            </div>
+            <table class="responsive-table table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Date</th><th>Class</th><th>Status</th><th>Check-In</th><th>Remarks</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                            <tr>
+                                <td data-label="Date">{{ record.date|date:"d M Y" }}</td>
+                                <td data-label="Class">{{ record.class_room }}</td>
+                                <td data-label="Status">
+                                    <span class="badge bg-{% if record.status == 'PRESENT' %}success{% elif record.status == 'ABSENT' %}danger{% elif record.status == 'LATE' %}warning{% else %}info{% endif %}-subtle text-{% if record.status == 'PRESENT' %}success{% elif record.status == 'ABSENT' %}danger{% elif record.status == 'LATE' %}warning{% else %}info{% endif %}-emphasis">
+                                        {{ record.get_status_display }}
+                                    </span>
+                                </td>
+                                <td data-label="Check-In">{{ record.check_in_time|time:"H:i"|default:"—" }}</td>
+                                <td data-label="Remarks">{{ record.remarks|default:"—" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5" data-label="Date">
+                                    {% include "components/empty_state.html" with icon="fa-calendar-check" title="No records" message="No attendance has been recorded for this student yet." %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

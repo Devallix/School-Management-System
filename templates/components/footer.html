@@ -1,0 +1,10 @@
+<footer class="app-footer">
+    <div class="container-fluid text-center">
+        {% if school_profile.footer_text %}
+            <p class="mb-0">{{ school_profile.footer_text }}</p>
+        {% else %}
+            <p class="mb-0">© {{ school_profile.school_name }} {{ current_year }}. All Rights Reserved.</p>
+            {% if school_profile.motto %}<p class="mb-0 small text-muted">{{ school_profile.motto }}</p>{% endif %}
+        {% endif %}
+    </div>
+</footer>

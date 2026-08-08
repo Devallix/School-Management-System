@@ -1,0 +1,91 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Login Activity | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Login Activity" breadcrumbs=page_breadcrumbs %}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        {% include "components/stat_card.html" with title="Total (30d)" value=summary.total icon="fa-right-to-bracket" color="primary" %}
+    </div>
+    <div class="col-6 col-md-3">
+        {% include "components/stat_card.html" with title="Successful" value=summary.success icon="fa-check-circle" color="success" %}
+    </div>
+    <div class="col-6 col-md-3">
+        {% include "components/stat_card.html" with title="Failed" value=summary.failed icon="fa-triangle-exclamation" color="danger" %}
+    </div>
+    <div class="col-6 col-md-3">
+        {% include "components/stat_card.html" with title="Locked" value=summary.locked icon="fa-lock" color="warning" %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+                <label for="q" class="form-label small mb-1">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" name="q" id="q" class="form-control" placeholder="Username or IP address" value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="status" class="form-label small mb-1">Status</label>
+                <select name="status" id="status" class="form-select">
+                    <option value="">All</option>
+                    <option value="SUCCESS" {% if status_filter == 'SUCCESS' %}selected{% endif %}>Success</option>
+                    <option value="FAILED" {% if status_filter == 'FAILED' %}selected{% endif %}>Failed</option>
+                    <option value="LOCKED" {% if status_filter == 'LOCKED' %}selected{% endif %}>Locked</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+            <div class="col-12 col-md-3 text-md-end">
+                <a href="{% url 'settings_app:login_activity_export' %}" class="btn btn-outline-success w-100">
+                    <i class="fas fa-download me-1"></i>Export CSV
+                </a>
+            </div>
+        </form>
+    </div>
+    <table class="responsive-table table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>User</th>
+                    <th>Status</th>
+                    <th>IP Address</th>
+                    <th>User Agent</th>
+                    <th>Attempted At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for activity in activities %}
+                    <tr>
+                        <td class="fw-semibold" data-label="User">{{ activity.user|default:activity.username_attempt|default:"unknown" }}</td>
+                        <td data-label="Status">
+                            <span class="badge bg-{% if activity.status == 'SUCCESS' %}success{% elif activity.status == 'FAILED' %}danger{% else %}warning text-dark{% endif %}">
+                                {{ activity.get_status_display }}
+                            </span>
+                        </td>
+                        <td data-label="IP Address">{{ activity.ip_address|default:"—" }}</td>
+                        <td class="text-muted small" data-label="User Agent">{{ activity.user_agent|truncatechars:40|default:"—" }}</td>
+                        <td data-label="Attempted At">{{ activity.attempted_at|date:"d M Y, H:i" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5" data-label="User">
+                            {% include "components/empty_state.html" with icon="fa-right-to-bracket" title="No login activity" message="Login attempts will appear here." %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% if is_paginated %}
+        <div class="card-footer">
+            {% include "components/pagination.html" with page_obj=page_obj %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

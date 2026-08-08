@@ -1,0 +1,38 @@
+{% extends "base/base.html" %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs %}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header"><h6 class="mb-0">Issue Details</h6></div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Book</dt><dd class="col-sm-8">{{ issue.inventory_copy.book.title }}</dd>
+                    <dt class="col-sm-4">Copy</dt><dd class="col-sm-8"><span class="badge bg-light text-dark">{{ issue.inventory_copy.copy_code }}</span></dd>
+                    <dt class="col-sm-4">Member</dt><dd class="col-sm-8">{{ issue.member.get_full_name }} ({{ issue.member.membership_number }})</dd>
+                    <dt class="col-sm-4">Issued On</dt><dd class="col-sm-8">{{ issue.issued_on|date:"d M Y" }}</dd>
+                    <dt class="col-sm-4">Due Date</dt><dd class="col-sm-8">{{ issue.due_date|date:"d M Y" }}</dd>
+                    <dt class="col-sm-4">Days Overdue</dt><dd class="col-sm-8">{{ issue.days_overdue }}</dd>
+                    <dt class="col-sm-4">Projected Fine</dt><dd class="col-sm-8 fw-semibold text-danger">GHS {{ fine_amount|floatformat:2 }}</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h6 class="mb-0">Return This Copy</h6></div>
+            <div class="card-body">
+                <form method="post" class="d-flex gap-2 flex-wrap">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success"><i class="fas fa-rotate-left me-2"></i>Mark as Returned</button>
+                    <button type="submit" name="mark_lost" value="1" class="btn btn-outline-danger"><i class="fas fa-circle-xmark me-2"></i>Mark as Lost</button>
+                    <a href="{% url 'library:issue_list' %}" class="btn btn-outline-secondary ms-auto">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

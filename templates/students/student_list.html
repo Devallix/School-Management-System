@@ -1,0 +1,106 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs action_url=add_url_name action_label="Add Student" action_icon="fa-plus" action2_url=delete_all_url_name action2_label="Delete All" action2_icon="fa-trash" action2_button_class="btn-outline-danger" action3_url="students:import" action3_label="Import Excel" action3_icon="fa-file-excel" %}
+
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+                <label for="q" class="form-label small mb-1">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" name="q" id="q" class="form-control"
+                           placeholder="Name, admission number or email" value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="gender" class="form-label small mb-1">Gender</label>
+                <select name="gender" id="gender" class="form-select">
+                    <option value="">All</option>
+                    {% for value, label in filter_choices.gender %}
+                        <option value="{{ value }}" {% if filter_values.gender == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+    <table class="responsive-table table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Student</th>
+                    <th>Admission No</th>
+                    <th>Gender</th>
+                    <th>Class</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="student-tbody">
+                {% include "students/_student_table.html" %}
+            </tbody>
+        </table>
+    {% if is_paginated %}
+        <div class="card-footer" id="student-pagination">
+            {% include "components/pagination.html" with page_obj=page_obj query=pagination_query %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        var input = document.getElementById("q");
+        var tbody = document.getElementById("student-tbody");
+        if (!input || !tbody) return;
+
+        var timer = null;
+        var controller = null;
+
+        input.addEventListener("input", function () {
+            window.clearTimeout(timer);
+            var q = input.value.trim();
+            timer = window.setTimeout(function () {
+                var url = new URL(window.location.pathname, window.location.origin);
+                if (q) url.searchParams.set("q", q);
+                var gender = document.getElementById("gender");
+                if (gender && gender.value) url.searchParams.set("gender", gender.value);
+
+                if (controller) controller.abort();
+                controller = new AbortController();
+
+                fetch(url.toString(), {
+                    headers: { "X-Requested-With": "XMLHttpRequest" },
+                    signal: controller.signal,
+                })
+                    .then(function (response) {
+                        if (!response.ok) throw new Error("request failed");
+                        return response.json();
+                    })
+                    .then(function (data) {
+                        history.replaceState(null, "", url.toString());
+                        tbody.innerHTML = data.tbody;
+                        var pagination = document.getElementById("student-pagination");
+                        if (data.pagination) {
+                            if (pagination) {
+                                pagination.outerHTML = data.pagination;
+                            } else {
+                                tbody.closest(".table-responsive").insertAdjacentHTML("afterend", data.pagination);
+                            }
+                        } else if (pagination) {
+                            pagination.remove();
+                        }
+                    })
+                    .catch(function () {});
+            }, 250);
+        });
+    })();
+</script>
+{% endblock %}

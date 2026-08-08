@@ -1,0 +1,323 @@
+{% extends "base/base.html" %}
+{% load core_extras %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .report-header {
+        text-align: center;
+        padding: 20px;
+        border-bottom: 2px solid #4a1b1b;
+        margin-bottom: 20px;
+    }
+    .report-header img {
+        max-height: 80px;
+        margin-bottom: 10px;
+    }
+    .report-header h2 {
+        margin: 0;
+        color: #4a1b1b;
+    }
+    .report-header p {
+        margin: 5px 0 0;
+        color: #666;
+    }
+    .report-section {
+        margin-bottom: 30px;
+    }
+    .report-section h5 {
+        color: #4a1b1b;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 5px;
+        margin-bottom: 15px;
+    }
+    .signature-box {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 1.5rem 2rem;
+        margin-top: 40px;
+        padding: 0 20px;
+    }
+    .signature-line {
+        width: 200px;
+        max-width: 100%;
+        border-top: 1px solid #000;
+        padding-top: 5px;
+        text-align: center;
+    }
+    .remarks-input {
+        width: 100%;
+        border: 1px solid #ddd;
+        padding: 4px;
+        font-size: 0.85rem;
+        resize: vertical;
+        min-height: 30px;
+    }
+    .remarks-input:focus {
+        outline: none;
+        border-color: #4a1b1b;
+    }
+    .remark-section {
+        margin-bottom: 15px;
+    }
+    .remark-section label {
+        font-weight: 600;
+        display: block;
+        margin-bottom: 5px;
+    }
+    .remark-section textarea {
+        width: 100%;
+        border: 1px solid #ddd;
+        padding: 8px;
+        font-size: 0.9rem;
+        resize: vertical;
+        min-height: 60px;
+    }
+    .remark-section textarea:focus {
+        outline: none;
+        border-color: #4a1b1b;
+    }
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        .report-content, .report-content * {
+            visibility: visible;
+        }
+        .report-content {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            text-align: center;
+        }
+        .report-content .report-section.student-info-section {
+            text-align: center;
+        }
+        .report-content .report-section.student-info-section .row {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            text-align: center;
+        }
+        .report-content .report-section.student-info-section .row > div {
+            flex: 0 0 auto;
+            width: auto;
+        }
+        .report-content .report-header,
+        .report-content .report-section,
+        .report-content table {
+            text-align: center;
+        }
+        .report-content table {
+            margin: 0 auto;
+        }
+        .report-content .signature-box {
+            justify-content: center;
+            gap: 100px;
+        }
+        .no-print {
+            display: none !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="no-print mb-3 d-flex gap-2">
+    <a href="{% url 'reports:term_wise_results' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i>Back to Terminal Reports
+    </a>
+    <button onclick="window.print()" class="btn btn-primary btn-elevated">
+        <i class="fas fa-print me-1"></i>Print Report
+    </button>
+</div>
+
+<div class="report-content">
+    <div class="report-header">
+        {% if profile.logo %}
+            <img src="{{ profile.logo.url }}" alt="Logo">
+        {% endif %}
+        <h2>{{ profile.school_name }}</h2>
+        <p>{{ profile.motto|default:"" }}</p>
+        <p>{{ profile.address|default:"" }} | {{ profile.phone_number|default:"" }}</p>
+    </div>
+
+    <div class="report-section student-info-section">
+        <h5>Cumulative Reports</h5>
+        <div class="row g-3 align-items-center">
+            <div class="col-md-4">
+                {% if student.photo %}
+                    <img src="{{ student.photo.url }}" alt="{{ student.get_full_name }}" class="img-thumbnail" style="max-height: 90px;">
+                {% endif %}
+            </div>
+            <div class="col-md-8">
+                <p class="mb-1"><strong>Student:</strong> {{ student.get_full_name }}</p>
+                <p class="mb-1"><strong>Class:</strong> {{ class_room }}</p>
+                <p class="mb-1"><strong>Academic Year:</strong> {{ academic_year.name }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-section">
+        <h5>Subject Performance</h5>
+        <table class="responsive-table table table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>Subject</th>
+                        {% for term in terms %}
+                            <th class="text-center">{{ term }}</th>
+                        {% endfor %}
+                        <th class="text-center">Average</th>
+                        <th class="text-center">Final Grade</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            <td data-label="Subject">{{ row.subject }}</td>
+                            {% for term in terms %}
+                                <td class="text-center" data-label="{{ term }}">
+                                    {% with score=row.scores|get_item:term %}
+                                        {% if score is not None %}
+                                            {{ score }}
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                            {% endfor %}
+                            <td class="text-center fw-bold" data-label="Average">{{ row.average }}</td>
+                            <td class="text-center" data-label="Final Grade">{{ row.grade }}</td>
+                            <td data-label="Remarks">
+                                <textarea class="remarks-input" data-subject-pk="{{ row.subject.pk }}" placeholder="Enter remark...">{{ remarks|get_item:row.subject|default:"" }}</textarea>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+    </div>
+
+    <div class="report-section">
+        <div class="remark-section">
+            <label>Promoted To</label>
+            <p class="mb-0">
+                {% if promotion_outcome == "DEMOTED" %}
+                    <span class="text-danger fw-bold">Demoted — repeats {{ class_room }}</span>
+                {% elif promoted_to %}
+                    <strong>{{ promoted_to }}</strong>
+                {% elif promotion_outcome == "GRADUATED" %}
+                    <span class="text-info fw-bold">Graduated</span>
+                {% else %}
+                    <span class="text-muted">—</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="remark-section">
+            <label>Class Teacher's Remarks</label>
+            <textarea id="teacherRemark" placeholder="Enter teacher's remarks...">{{ teacher_remark }}</textarea>
+        </div>
+        <div class="remark-section">
+            <label>Head Teacher's Remarks</label>
+            <textarea id="headmasterRemark" placeholder="Enter head teacher's remarks...">{{ headmaster_remark }}</textarea>
+        </div>
+    </div>
+
+    {% if promotion_record %}
+    <div class="report-section">
+        <h5>Promotion Status</h5>
+        <p>
+            <strong>Status:</strong>
+            {% if promotion_record.status == "PROMOTED" %}
+                <span class="badge bg-success-subtle text-success-emphasis">Promoted to {{ promotion_record.to_class }}</span>
+            {% elif promotion_record.status == "REPEATED" %}
+                <span class="badge bg-warning-subtle text-warning-emphasis">Repeated</span>
+            {% elif promotion_record.status == "GRADUATED" %}
+                <span class="badge bg-info-subtle text-info-emphasis">Graduated</span>
+            {% endif %}
+        </p>
+        <p class="mb-0"><strong>Average Score:</strong> {{ promotion_record.average_score|default:"—" }}</p>
+    </div>
+    {% endif %}
+
+    <div class="signature-box">
+        <div>
+            <div class="signature-line">Class Teacher</div>
+        </div>
+        <div>
+            <div class="signature-line">Head Teacher</div>
+        </div>
+    </div>
+
+    <div class="mt-4 text-center text-muted small">
+        <p>{{ profile.report_footer|default:"" }}</p>
+        <p>Generated on {% now "d M Y" %}</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const csrfToken = document.querySelector('[name=csrf-token]')?.content || '{{ csrf_token }}';
+
+    document.querySelectorAll('.remarks-input').forEach(function (textarea) {
+        let saveTimeout;
+        textarea.addEventListener('input', function () {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                const subjectPk = textarea.dataset.subjectPk;
+                const value = textarea.value;
+                fetch("{% url 'reports:save_remarks' %}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: new URLSearchParams({
+                        'student_pk': '{{ student.pk }}',
+                        'class_pk': '{{ class_room.pk }}',
+                        'year_pk': '{{ academic_year.pk }}',
+                        'type': 'subject',
+                        'subject_pk': subjectPk,
+                        'value': value,
+                    }),
+                });
+            }, 800);
+        });
+    });
+
+    const saveTextarea = (id, type) => {
+        const textarea = document.getElementById(id);
+        if (!textarea) return;
+        let saveTimeout;
+        textarea.addEventListener('input', function () {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                fetch("{% url 'reports:save_remarks' %}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: new URLSearchParams({
+                        'student_pk': '{{ student.pk }}',
+                        'class_pk': '{{ class_room.pk }}',
+                        'year_pk': '{{ academic_year.pk }}',
+                        'type': type,
+                        'value': textarea.value,
+                    }),
+                });
+            }, 800);
+        });
+    };
+
+    saveTextarea('teacherRemark', 'teacher');
+    saveTextarea('headmasterRemark', 'headmaster');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base/base.html" %}
+{% load static crispy_forms_tags %}
+
+{% block title %}{% if user_object %}{{ user_object.username }}{% else %}Add User{% endif %} | EECSMS{% endblock %}
+
+{% block content %}
+{% if user_object %}
+    {% include "components/page_header.html" with title="Edit User" icon="fa-user-pen" subtitle="Update account details and access settings" breadcrumbs=page_breadcrumbs %}
+{% else %}
+    {% include "components/page_header.html" with title="Add User" icon="fa-user-plus" subtitle="Create a new account for a staff member" breadcrumbs=page_breadcrumbs %}
+{% endif %}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card reveal">
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                <div class="card-body">
+                    {{ form|crispy }}
+                </div>
+                <div class="card-footer form-actions">
+                    <button type="submit" class="btn btn-primary btn-elevated">
+                        <i class="fas fa-save me-2"></i>
+                        {% if user_object %}Save Changes{% else %}Create User{% endif %}
+                    </button>
+                    <a href="{% url 'accounts:user_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

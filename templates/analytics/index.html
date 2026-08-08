@@ -1,0 +1,192 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Analytics | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Analytics" breadcrumbs=page_breadcrumbs %}
+
+<div class="row g-3 mb-4 align-items-center">
+    <div class="col-12 col-md-6 col-lg-4">
+        <form method="get" class="d-flex gap-2">
+            <select name="year" class="form-select form-select-sm" onchange="this.form.submit()">
+                {% for y in years %}
+                    <option value="{{ y.pk }}" {% if y.pk == selected_year.pk %}selected{% endif %}>{{ y.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-md-4 col-xl-2">
+        {% include "components/stat_card.html" with title="Students" value=overview.students icon="fa-user-graduate" color="primary" %}
+    </div>
+    <div class="col-12 col-sm-6 col-md-4 col-xl-2">
+        {% include "components/stat_card.html" with title="Classes" value=overview.classes icon="fa-school" color="warning" %}
+    </div>
+    <div class="col-12 col-sm-6 col-md-4 col-xl-2">
+        {% include "components/stat_card.html" with title="Fees Collected" value=overview.collected icon="fa-coins" color="success" %}
+    </div>
+    <div class="col-12 col-sm-6 col-md-4 col-xl-2">
+        {% include "components/stat_card.html" with title="Outstanding" value=overview.outstanding icon="fa-hand-holding-dollar" color="danger" %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Enrollment by Year</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="enrollmentChart" height="90"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-venus-mars me-2"></i>Students by Gender</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="genderChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-0">
+    <div class="col-12 col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-users-between-lines me-2"></i>Class Population</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="classChart" height="140"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-7">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-calendar-check me-2"></i>Attendance Trend (14 days)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="attendanceChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-0">
+    <div class="col-12 col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-simple me-2"></i>Class Performance (Avg Score)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="classPerfChart" height="150"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-book-bookmark me-2"></i>Subject Averages</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="subjectChart" height="150"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-0">
+    <div class="col-12 col-lg-7">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-coins me-2"></i>Fee Collections (12 months)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="collectionsChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Top Outstanding Balances</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if outstanding %}
+                    <ul class="list-group list-group-flush">
+                        {% for item in outstanding %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold">{{ item.name }}</div>
+                                    <small class="text-muted">{{ item.invoice_number }}</small>
+                                </div>
+                                <span class="text-danger fw-bold">GHS {{ item.balance|floatformat:2 }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    {% include "components/empty_state.html" with icon="fa-coins" title="No outstanding balances" message="All fee invoices are fully settled." %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-0">
+    <div class="col-12 col-lg-7">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-user-tie me-2"></i>Top Performing Students</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if top_students %}
+                    <table class="responsive-table table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Student</th>
+                                    <th>Admission No.</th>
+                                    <th class="text-end">Total Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in top_students %}
+                                    <tr>
+                                        <td data-label="#">{{ student.position }}</td>
+                                        <td data-label="Student">{{ student.name }}</td>
+                                        <td class="text-muted" data-label="Admission No.">{{ student.admission_number }}</td>
+                                        <td class="text-end fw-semibold" data-label="Total Score">{{ student.total }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                {% else %}
+                    {% include "components/empty_state.html" with icon="fa-trophy" title="No results yet" message="Top performers appear once results are recorded." %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+    renderChart("enrollmentChart", "bar", labelSeries({{ enrollment_chart|safe }}), valueSeries({{ enrollment_chart|safe }}), palette.primary);
+    renderChart("classChart", "bar", labelSeries({{ class_chart|safe }}), valueSeries({{ class_chart|safe }}), palette.accent);
+    renderChart("attendanceChart", "line", labelSeries({{ attendance_chart|safe }}), valueSeries({{ attendance_chart|safe }}), palette.info);
+    renderChart("classPerfChart", "bar", labelSeries({{ class_perf_chart|safe }}), valueSeries({{ class_perf_chart|safe }}), palette.warning);
+    renderChart("subjectChart", "bar", labelSeries({{ subject_chart|safe }}), valueSeries({{ subject_chart|safe }}), palette.success);
+    renderChart("collectionsChart", "bar", labelSeries({{ collections_chart|safe }}), valueSeries({{ collections_chart|safe }}), palette.success);
+
+    renderDoughnut("genderChart", labelSeries({{ gender_chart|safe }}), valueSeries({{ gender_chart|safe }}), [palette.primary, palette.info, palette.soft]);
+</script>
+{% endblock %}

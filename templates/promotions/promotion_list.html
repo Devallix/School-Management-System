@@ -1,0 +1,124 @@
+{% extends "base/base.html" %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title icon="fa-arrow-up-wide-short" subtitle="Preview student promotions for a class" breadcrumbs=page_breadcrumbs %}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+                <label class="form-label small mb-1" for="id_class_room">Class</label>
+                {{ form.class_room }}
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small mb-1" for="id_academic_year">Academic Year</label>
+                {{ form.academic_year }}
+            </div>
+            <div class="col-6 col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-arrow-up-wide-short me-1"></i>Load Promotions
+                </button>
+            </div>
+        </form>
+        {% if form.errors %}
+            <div class="alert alert-danger mt-3 mb-0">
+                {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if loaded %}
+    <div class="card">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h6 class="mb-0">Promotion List — {{ form.class_room.value|default:"" }} ({{ form.academic_year.value }})</h6>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#exportModal">
+                    <i class="fas fa-file-excel me-1"></i>Export Excel
+                </button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="fas fa-print me-1"></i>Print</button>
+            </div>
+        </div>
+        <table class="responsive-table table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>First Name</th>
+                        <th>Second Name</th>
+                        <th>Admission No</th>
+                        <th class="text-end">Total Cumulative Result</th>
+                        <th class="text-center">Grade</th>
+                        <th>Promoted To</th>
+                        <th class="text-center">Promotion Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for candidate in candidates %}
+                        <tr>
+                            <td data-label="First Name">
+                                <a href="{% url 'students:detail' candidate.student.pk %}" class="fw-semibold text-decoration-none">{{ candidate.student.first_name }}</a>
+                            </td>
+                            <td data-label="Second Name">{{ candidate.student.last_name }}</td>
+                            <td data-label="Admission No">{{ candidate.student.admission_number }}</td>
+                            <td class="text-end fw-semibold" data-label="Total Cumulative Result">{{ candidate.average|default:"—" }}</td>
+                            <td class="text-center" data-label="Grade">
+                                {% if candidate.grade %}
+                                    <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ candidate.grade }}</span>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td data-label="Promoted To">{{ candidate.to_class|default:"—" }}</td>
+                            <td class="text-center" data-label="Promotion Status">
+                                {% if candidate.recommended == "PROMOTED" %}
+                                    <span class="badge bg-success-subtle text-success-emphasis">Promoted</span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger-emphasis">Demoted</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5" data-label="First Name">
+                                {% include "components/empty_state.html" with icon="fa-arrow-up-wide-short" title="No students found" message="No students are enrolled in this class for the selected academic year." %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% if page_obj.has_other_pages %}
+            <div class="card-footer">
+                {% include "components/pagination.html" with page_obj=page_obj %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="modal fade" id="exportModal" tabindex="-1" aria-labelledby="exportModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exportModalLabel"><i class="fas fa-file-excel me-2 text-primary"></i>Export Promotion List</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-3 text-muted">Choose which students to export.</p>
+                    <div class="d-grid gap-2">
+                        <a href="?class_room={{ form.class_room.value }}&academic_year={{ form.academic_year.value }}&export=xlsx&status=promoted" class="btn btn-success">
+                            <i class="fas fa-arrow-up me-2"></i>Export Promoted Students
+                            <span class="badge bg-light text-success ms-1">{{ promoted_count }}</span>
+                        </a>
+                        <a href="?class_room={{ form.class_room.value }}&academic_year={{ form.academic_year.value }}&export=xlsx&status=demoted" class="btn btn-danger">
+                            <i class="fas fa-arrow-down me-2"></i>Export Demoted Students
+                            <span class="badge bg-light text-danger ms-1">{{ demoted_count }}</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

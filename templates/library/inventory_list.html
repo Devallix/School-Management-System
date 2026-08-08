@@ -1,0 +1,69 @@
+{% extends "base/base.html" %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs action_url="library:inventory_add" action_label="Add Copy" action_icon="fa-plus" %}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-5">
+                <label for="q" class="form-label small mb-1">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" name="q" id="q" class="form-control" placeholder="Search copy code or book title" value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="status" class="form-label small mb-1">Status</label>
+                <select name="status" id="status" class="form-select">
+                    <option value="">All</option>
+                    <option value="AVAILABLE" {% if status_filter == "AVAILABLE" %}selected{% endif %}>Available</option>
+                    <option value="ISSUED" {% if status_filter == "ISSUED" %}selected{% endif %}>Issued</option>
+                    <option value="LOST" {% if status_filter == "LOST" %}selected{% endif %}>Lost</option>
+                    <option value="DAMAGED" {% if status_filter == "DAMAGED" %}selected{% endif %}>Damaged</option>
+                    <option value="WITHDRAWN" {% if status_filter == "WITHDRAWN" %}selected{% endif %}>Withdrawn</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <table class="responsive-table table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Copy</th><th>Book</th><th>Status</th><th>Condition</th><th>Acquired</th></tr>
+            </thead>
+            <tbody>
+                {% for copy in copies %}
+                    <tr>
+                        <td data-label="Copy"><span class="badge bg-light text-dark">{{ copy.copy_code }}</span></td>
+                        <td data-label="Book"><a href="{% url 'library:book_detail' copy.book.pk %}" class="text-decoration-none">{{ copy.book.title }}</a></td>
+                        <td data-label="Status">
+                            <span class="badge bg-{% if copy.status == 'AVAILABLE' %}success{% elif copy.status == 'ISSUED' %}primary{% elif copy.status == 'LOST' %}secondary{% else %}warning{% endif %}-subtle text-{% if copy.status == 'AVAILABLE' %}success{% elif copy.status == 'ISSUED' %}primary{% elif copy.status == 'LOST' %}secondary{% else %}warning{% endif %}-emphasis">
+                                {{ copy.get_status_display }}
+                            </span>
+                        </td>
+                        <td data-label="Condition">{{ copy.condition|default:"—" }}</td>
+                        <td data-label="Acquired">{{ copy.acquisition_date|date:"d M Y" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5" data-label="Copy">
+                            {% include "components/empty_state.html" with icon="fa-copy" title="No copies" message="Add a physical copy of a book to the catalogue." %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% if is_paginated %}
+        <div class="card-footer">
+            {% include "components/pagination.html" with page_obj=page_obj %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,392 @@
+/* ============================================================
+   EBSMS Authentication screens
+   Full-screen standalone pages (no app shell).
+   Background image + gradient overlay + glassmorphism card.
+   ============================================================ */
+
+:root {
+    --auth-maroon: #4a1b1b;
+    --auth-maroon-dark: #4a1b1b;
+    --auth-rose: #C65353;
+    --auth-ink: #1F2937;
+}
+
+.auth-body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
+    /* Solid fallback so the page never looks blank if the images are slow. */
+    background-color: #4a1b1b;
+    overflow-x: hidden;
+    padding: 2rem 1rem;
+}
+
+/* ---------- Background slideshow ---------- */
+
+.auth-slideshow {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.auth-slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 2s ease-in-out, transform 2s ease-in-out;
+}
+
+/* Slow Ken Burns zoom so the active background always shows movement. */
+@keyframes auth-kenburns {
+    from {
+        transform: scale(1) translate(0, 0);
+    }
+    to {
+        transform: scale(1.22) translate(1.5%, -1.5%);
+    }
+}
+
+.auth-slide.active {
+    opacity: 1;
+    animation: auth-kenburns 30s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+}
+
+/* Dark neutral overlay so the image stays readable. */
+.auth-body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+        160deg,
+        rgba(10, 8, 8, 0.9) 0%,
+        rgba(20, 16, 16, 0.78) 42%,
+        rgba(5, 4, 4, 0.92) 100%
+    );
+}
+
+.auth-shell {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 460px;
+    /* Auto margins center the card and keep the top reachable when the
+       card is taller than the viewport (avoids flex-clipping on phones). */
+    margin: auto;
+}
+
+/* ---------- Entrance animations ---------- */
+
+@keyframes auth-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.auth-brand {
+    animation: auth-fade-up 0.7s ease-out both;
+}
+
+.auth-card {
+    animation: auth-fade-up 0.7s 0.15s ease-out both;
+}
+
+.auth-footer {
+    animation: auth-fade-up 0.7s 0.3s ease-out both;
+}
+
+/* ---------- Brand ---------- */
+
+.auth-brand {
+    text-align: center;
+    margin-bottom: 2rem;
+    color: #FFFFFF;
+}
+
+@keyframes auth-float {
+    0%,
+    100% {
+        transform: rotate(-4deg) translateY(0);
+    }
+    50% {
+        transform: rotate(-4deg) translateY(-6px);
+    }
+}
+
+.auth-brand-logo {
+    display: block;
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    margin: 0 auto;
+    animation: auth-float 3.5s ease-in-out infinite;
+    filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.4));
+}
+
+.auth-brand-logo:hover {
+    filter: drop-shadow(0 16px 34px rgba(0, 0, 0, 0.55));
+}
+
+.auth-brand-sub {
+    font-size: 1.55rem;
+    color: var(--auth-rose);
+    margin: 0.6rem 0 0;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Glass card ---------- */
+.auth-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 1.4rem;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.4);
+    padding: 2.2rem 2rem;
+    color: #FFFFFF;
+}
+
+.auth-card .card-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.auth-card .card-subtitle {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+}
+
+/* ---------- Form controls (glass style) ---------- */
+
+.auth-card label {
+    color: rgba(255, 255, 255, 0.92);
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.auth-card .form-control {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 0.7rem;
+    color: #FFFFFF;
+    padding: 0.85rem 1rem;
+    font-size: 1.05rem;
+}
+
+.auth-card .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.auth-card .form-control:focus {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.9);
+    color: #FFFFFF;
+    box-shadow: 0 0 0 0.25rem rgba(255, 255, 255, 0.18);
+}
+
+.auth-card input:-webkit-autofill,
+.auth-card input:-webkit-autofill:hover,
+.auth-card input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #FFFFFF;
+    -webkit-box-shadow: 0 0 0 1000px rgba(61, 4, 4, 0.94) inset;
+    transition: background-color 9999s ease-in-out 0s;
+}
+
+.auth-card .form-check-input {
+    background-color: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.auth-card .form-check-input:checked {
+    background-color: var(--auth-rose);
+    border-color: var(--auth-rose);
+}
+
+.auth-card .form-check-label,
+.auth-card .small,
+.auth-card a.small {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.9rem;
+}
+
+.auth-card a.small:hover {
+    color: #FFFFFF;
+    text-decoration: underline;
+}
+
+.auth-card .help-text,
+.auth-card .text-muted {
+    color: rgba(255, 255, 255, 0.65) !important;
+}
+
+.auth-card .invalid-feedback {
+    color: #FFD1D1;
+}
+
+/* ---------- CTA button ---------- */
+
+@keyframes auth-glow {
+    0%,
+    100% {
+        box-shadow: 0 14px 30px rgba(198, 83, 83, 0.35);
+    }
+    50% {
+        box-shadow: 0 16px 42px rgba(198, 83, 83, 0.55);
+    }
+}
+
+.btn-auth {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: none;
+    border-radius: 0.7rem;
+    background: linear-gradient(135deg, #C65353, #4a1b1b);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.02em;
+    animation: auth-glow 3s ease-in-out infinite;
+    transition: transform 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn-auth i {
+    transition: transform 0.3s ease;
+}
+
+/* Shine sweep across the button on hover. */
+.btn-auth::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -150%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+    transform: skewX(-25deg);
+    transition: left 0.6s ease;
+}
+
+.btn-auth:hover,
+.btn-auth:focus {
+    color: #FFFFFF;
+    transform: translateY(-3px);
+    filter: brightness(1.08);
+    box-shadow: 0 20px 45px rgba(198, 83, 83, 0.5);
+}
+
+.btn-auth:hover::after {
+    left: 150%;
+}
+
+.btn-auth:hover i {
+    transform: translateX(5px) scale(1.15);
+}
+
+.btn-auth:active {
+    transform: translateY(0) scale(0.97);
+    box-shadow: 0 8px 20px rgba(198, 83, 83, 0.35);
+}
+
+.btn-auth:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 3px;
+}
+
+/* ---------- Feedback ---------- */
+
+.auth-alert {
+    background: rgba(248, 113, 113, 0.18);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    color: #FFE4E6;
+    border-radius: 0.7rem;
+    font-size: 0.875rem;
+}
+
+.auth-success {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #D1FAE5;
+    border-radius: 0.7rem;
+    font-size: 0.875rem;
+}
+
+/* ---------- Footer ---------- */
+
+.auth-footer {
+    position: relative;
+    z-index: 2;
+    margin-top: 1.75rem;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+}
+
+/* ---------- Small screens & touch devices ---------- */
+
+/* The slideshow layers are position:fixed full-bleed layers, which render
+   correctly on iOS/Android/tablets without background-attachment quirks. */
+
+@media (max-width: 575.98px) {
+    .auth-body {
+        padding: 1.5rem 0.85rem;
+    }
+
+    .auth-card {
+        padding: 1.75rem 1.25rem;
+    }
+
+    .auth-brand-logo {
+        width: 100px;
+        height: 100px;
+    }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+    .auth-body {
+        padding: 1.25rem 0.75rem;
+    }
+
+    .auth-brand {
+        margin-bottom: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-brand,
+    .auth-card,
+    .auth-footer,
+    .auth-brand-logo,
+    .btn-auth,
+    .btn-auth::after,
+    .btn-auth i,
+    .auth-slide {
+        animation: none !important;
+        transition: none !important;
+    }
+}

@@ -1,0 +1,91 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Risk Assessment | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Assess Student Risk" breadcrumbs=page_breadcrumbs %}
+
+<div class="row g-3 mb-4 align-items-center">
+    <div class="col-12 col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-wand-magic-sparkles me-2"></i>Run Rule-Based Assessment</h6>
+            </div>
+            <div class="card-body">
+                <form method="post" class="row g-2 align-items-end">
+                    {% csrf_token %}
+                    <div class="col-12 col-md-4">
+                        <label class="form-label small mb-1">Academic Year</label>
+                        {{ form.academic_year }}
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <button type="submit" name="action" value="assess_all" class="btn btn-primary w-100">
+                            <i class="fas fa-bolt me-1"></i>Assess All Active Students
+                        </button>
+                    </div>
+                </form>
+                <p class="text-muted small mb-0 mt-3">
+                    The engine scores attendance rate and average performance for every active student and flags
+                    <span class="badge bg-danger">High</span> /
+                    <span class="badge bg-warning text-dark">Medium</span> /
+                    <span class="badge bg-success">Low</span> risk with tailored recommendations.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <form method="get" class="d-flex gap-2">
+            <select name="year" class="form-select form-select-sm" onchange="this.form.submit()">
+                {% for y in years %}
+                    <option value="{{ y.pk }}" {% if y.pk == selected_year.pk %}selected{% endif %}>{{ y.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="fas fa-user-graduate me-2"></i>Or assess a single student</h6>
+    </div>
+    <table class="responsive-table table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Student</th>
+                    <th>Admission No.</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                    <tr>
+                        <td class="fw-semibold" data-label="Student">{{ student }}</td>
+                        <td class="text-muted" data-label="Admission No.">{{ student.admission_number }}</td>
+                        <td class="text-end" data-label="Action">
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="academic_year" value="{{ selected_year.pk }}">
+                                <input type="hidden" name="student_id" value="{{ student.pk }}">
+                                <button type="submit" name="action" value="assess_one" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-shield-halved me-1"></i>Assess
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center py-5" data-label="Student">
+                            {% include "components/empty_state.html" with icon="fa-user-graduate" title="No students found" message="No active students match your search." %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% if is_paginated %}
+        <div class="card-footer">
+            {% include "components/pagination.html" with page_obj=page_obj %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

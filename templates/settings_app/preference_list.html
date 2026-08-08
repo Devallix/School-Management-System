@@ -1,0 +1,63 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}System Preferences | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="System Preferences" breadcrumbs=page_breadcrumbs action_url="settings_app:preference_add" action_label="Add Preference" action_icon="fa-plus" %}
+
+<div class="card">
+    <table class="responsive-table table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Key</th>
+                    <th>Value</th>
+                    <th>Type</th>
+                    <th>Group</th>
+                    <th>Description</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for preference in preferences %}
+                    <tr>
+                        <td class="fw-semibold" data-label="Key">{{ preference.key }}</td>
+                        <td data-label="Value">
+                            {% if preference.value_type == 'BOOLEAN' %}
+                                <span class="badge bg-{% if preference.typed_value %}success{% else %}secondary{% endif %}">
+                                    {{ preference.typed_value|yesno:"true,false" }}
+                                </span>
+                            {% else %}
+                                {{ preference.value|default:"—" }}
+                            {% endif %}
+                        </td>
+                        <td data-label="Type"><span class="badge bg-light text-dark">{{ preference.get_value_type_display }}</span></td>
+                        <td data-label="Group">{{ preference.get_group_display }}</td>
+                        <td class="text-muted small" data-label="Description">{{ preference.description|default:"—" }}</td>
+                        <td class="text-end" data-label="Actions">
+                            <div class="btn-group">
+                                {% if preference.value_type == 'BOOLEAN' and preference.is_editable %}
+                                    <a href="{% url 'settings_app:preference_toggle' preference.pk %}" class="btn btn-sm btn-outline-success" title="Toggle"><i class="fas fa-toggle-on"></i></a>
+                                {% endif %}
+                                {% if preference.is_editable %}
+                                    <a href="{% url 'settings_app:preference_edit' preference.pk %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-pen"></i></a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5" data-label="Key">
+                            {% include "components/empty_state.html" with icon="fa-sliders" title="No preferences" message="Add a system preference to get started." %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% if is_paginated %}
+        <div class="card-footer">
+            {% include "components/pagination.html" with page_obj=page_obj %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

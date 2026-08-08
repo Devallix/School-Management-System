@@ -1,0 +1,21 @@
+{% load static %}
+{% comment %}============================================================
+   Global top bar — menu toggle, page title, search, notifications,
+   and the account menu. Included by base/base.html on every page.
+   ============================================================{% endcomment %}
+<nav class="topbar navbar sticky-top" aria-label="Top bar">
+    <div class="container-fluid d-flex align-items-center gap-2">
+        <button class="btn btn-icon" id="sidebarToggle" type="button" aria-label="Toggle sidebar" title="Toggle sidebar">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <div class="d-flex align-items-center gap-1 ms-auto">
+            <form class="topbar-search" role="search" action="{% url 'core:search' %}" method="get">
+                <i class="fas fa-magnifying-glass"></i>
+                <input type="search" name="q" class="form-control" placeholder="Search..." aria-label="Search"
+                       value="{{ q }}" autocomplete="off">
+            </form>
+            {% include "components/topbar_utilities.html" %}
+        </div>
+    </div>
+</nav>

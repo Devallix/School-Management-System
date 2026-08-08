@@ -1,0 +1,189 @@
+{% extends "base/base.html" %}
+{% load static core_extras %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Duty Roster" icon="fa-clipboard-list" subtitle="Weekly duties assigned to each teacher" breadcrumbs=page_breadcrumbs %}
+
+<style>
+    .duty-badge {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+        background: var(--bs-primary-bg-subtle);
+        color: var(--bs-primary-text-emphasis);
+        border-radius: .5rem;
+        padding: .3rem .6rem;
+        margin-bottom: .35rem;
+        font-size: .8rem;
+    }
+    .duty-badge .btn-close {
+        font-size: .55rem;
+        padding: .15rem;
+        filter: none;
+        opacity: .55;
+    }
+    .duty-badge .btn-close:hover {
+        opacity: 1;
+    }
+</style>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h6 class="mb-0"><i class="fas fa-calendar-week me-2 text-primary"></i>Weekly Duty Timetable</h6>
+        <button type="button" class="btn btn-primary btn-sm btn-elevated" data-bs-toggle="modal" data-bs-target="#addDutyModal">
+            <i class="fas fa-plus me-2"></i>Add Duties
+        </button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle mb-0 duty-table">
+            <thead class="table-light">
+                <tr>
+                    <th class="duty-teacher-col">Teacher</th>
+                    {% for day_value, day_label in days %}
+                        <th class="text-center">{{ day_label }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for teacher in teachers %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="user-avatar me-2">
+                                    {% if teacher.photo %}<img src="{{ teacher.photo.url }}" alt="" class="rounded-circle w-100 h-100 object-fit-cover">
+                                    {% else %}<i class="fas fa-chalkboard-user"></i>{% endif %}
+                                </div>
+                                <div>
+                                    <span class="fw-semibold">{{ teacher.get_full_name }}</span>
+                                    <small class="d-block text-muted">{{ teacher.employee_number }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        {% with teacher_duties=by_teacher_day|get_item:teacher.pk %}
+                            {% for day_value, day_label in days %}
+                                {% with duties=teacher_duties|get_item:day_value %}
+                                    <td class="text-center">
+                                        {% if duties %}
+                                            <div class="text-start">
+                                                {% for assignment in duties %}
+                                                    <div class="duty-badge">
+                                                        <span>{{ assignment.duty_type.name }}</span>
+                                                        <form method="post" action="{% url 'teachers:duty_delete' assignment.pk %}"
+                                                              onsubmit="return confirm('Remove this duty assignment?');">
+                                                            {% csrf_token %}
+                                                            <button type="submit" class="btn-close" aria-label="Remove duty"></button>
+                                                        </form>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                {% endwith %}
+                            {% endfor %}
+                        {% endwith %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            {% include "components/empty_state.html" with icon="fa-chalkboard-user" title="No teachers yet" message="Start by adding your first teacher, then assign duties from the Add Duties button." %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="addDutyModal" tabindex="-1" aria-labelledby="addDutyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addDutyModalLabel"><i class="fas fa-plus-circle me-2 text-primary"></i>Add Duties</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" action="{% url 'teachers:duty_add' %}" id="assignmentForm">
+                    {% csrf_token %}
+                    {% if assignment_form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">
+                            {% for error in assignment_form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small mb-1" for="{{ assignment_form.teacher.id_for_label }}">Teacher</label>
+                            {{ assignment_form.teacher }}
+                            {% for error in assignment_form.teacher.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small mb-1" for="{{ assignment_form.day.id_for_label }}">Day</label>
+                            {{ assignment_form.day }}
+                            {% for error in assignment_form.day.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small mb-1" for="{{ assignment_form.duty_type.id_for_label }}">Duty</label>
+                            {{ assignment_form.duty_type }}
+                            {% for error in assignment_form.duty_type.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </form>
+                <hr>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted small">Duty not in the list?</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#newDutyForm" aria-expanded="false" aria-controls="newDutyForm">
+                        <i class="fas fa-plus me-1"></i>Add new duty
+                    </button>
+                </div>
+                <div class="collapse mt-3" id="newDutyForm">
+                    <div class="border rounded p-3 bg-light">
+                        <form method="post" action="{% url 'teachers:duty_type_add' %}">
+                            {% csrf_token %}
+                            {% if duty_type_form.non_field_errors %}
+                                <div class="alert alert-danger py-2 small">
+                                    {% for error in duty_type_form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="row g-2">
+                                <div class="col-12 col-md-5">
+                                    <label class="form-label small mb-1" for="{{ duty_type_form.name.id_for_label }}">Duty name</label>
+                                    {{ duty_type_form.name }}
+                                    {% for error in duty_type_form.name.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                                <div class="col-12 col-md-5">
+                                    <label class="form-label small mb-1" for="{{ duty_type_form.description.id_for_label }}">Description</label>
+                                    {{ duty_type_form.description }}
+                                    {% for error in duty_type_form.description.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                                <div class="col-12 col-md-2 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-primary btn-sm w-100">Add</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" form="assignmentForm" class="btn btn-primary btn-elevated">
+                    <i class="fas fa-check me-2"></i>Assign Duty
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

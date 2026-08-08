@@ -1,0 +1,52 @@
+{% extends "base/base.html" %}
+
+{% block title %}Admission Application | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Admission Application" breadcrumbs=page_breadcrumbs %}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Applicant Details</h5>
+                <span class="badge bg-{% if application.status == 'PENDING' %}warning{% elif application.status == 'APPROVED' %}success{% elif application.status == 'REJECTED' %}danger{% else %}info{% endif %}-subtle text-{% if application.status == 'PENDING' %}warning{% elif application.status == 'APPROVED' %}success{% elif application.status == 'REJECTED' %}danger{% else %}info{% endif %}-emphasis text-uppercase">{{ application.get_status_display }}</span>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Full name</dt><dd class="col-sm-8">{{ application.get_full_name }}</dd>
+                    <dt class="col-sm-4">Gender</dt><dd class="col-sm-8">{{ application.get_gender_display }}</dd>
+                    <dt class="col-sm-4">Date of birth</dt><dd class="col-sm-8">{{ application.date_of_birth|date:"d M Y" }}</dd>
+                    <dt class="col-sm-4">Address</dt><dd class="col-sm-8">{{ application.address|default:"—" }}</dd>
+                    <dt class="col-sm-4">Previous school</dt><dd class="col-sm-8">{{ application.previous_school|default:"—" }}</dd>
+                    <dt class="col-sm-4">Requested level</dt><dd class="col-sm-8">{{ application.requested_level|default:"—" }}</dd>
+                    <dt class="col-sm-4">Requested class</dt><dd class="col-sm-8">{{ application.requested_class|default:"—" }}</dd>
+                    <dt class="col-sm-4">Guardian</dt><dd class="col-sm-8">{{ application.guardian_name|default:"—" }} {{ application.guardian_phone|default:"" }}</dd>
+                    <dt class="col-sm-4">Applied on</dt><dd class="col-sm-8">{{ application.applied_on|date:"d M Y" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Actions</h5></div>
+            <div class="card-body d-grid gap-2">
+                {% if application.status == 'PENDING' %}
+                    <a href="{% url 'students:admission_status' application.pk 'APPROVED' %}" class="btn btn-success">
+                        <i class="fas fa-check me-2"></i>Approve
+                    </a>
+                    <a href="{% url 'students:admission_status' application.pk 'REJECTED' %}" class="btn btn-outline-danger">
+                        <i class="fas fa-xmark me-2"></i>Reject
+                    </a>
+                {% endif %}
+                {% if application.status == 'APPROVED' %}
+                    <a href="{% url 'students:admission_register' application.pk %}" class="btn btn-primary btn-elevated">
+                        <i class="fas fa-user-plus me-2"></i>Register as Student
+                    </a>
+                {% endif %}
+                <a href="{% url 'students:admission_list' %}" class="btn btn-outline-secondary">Back to List</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

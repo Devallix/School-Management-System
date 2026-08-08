@@ -1,0 +1,102 @@
+{% extends "base/base.html" %}
+{% load core_extras %}
+
+{% block title %}{{ page_title }} | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title=page_title breadcrumbs=page_breadcrumbs %}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="classSelect" class="form-label">Class</label>
+                <select name="class" id="classSelect" class="form-select">
+                    <option value="">Select class</option>
+                    {% for cls in classes %}
+                        <option value="{{ cls.pk }}" {% if selected_class and selected_class.pk == cls.pk %}selected{% endif %}>{{ cls }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="termSelect" class="form-label">Term / Academic Year</label>
+                <select name="term" id="termSelect" class="form-select">
+                    <option value="">Select term</option>
+                    {% for term in terms %}
+                        <option value="{{ term.pk }}" {% if selected_term and selected_term.pk == term.pk %}selected{% endif %}>{{ term }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary btn-elevated w-100">
+                    <i class="fas fa-table me-1"></i>Load Class
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if selected_class and selected_term %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">Students in {{ selected_class }} — {{ selected_term }}</h6>
+        {% if examination %}
+            <span class="badge bg-info-subtle text-info-emphasis">{{ examination.name }}</span>
+        {% else %}
+            <span class="badge bg-warning-subtle text-warning-emphasis">No examination for this term</span>
+        {% endif %}
+    </div>
+    {% if students %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="min-width: 200px;">Student</th>
+                            <th style="min-width: 120px;">Class</th>
+                            {% for subject in subjects %}
+                                <th class="text-center" style="min-width: 140px;">{{ subject }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                            <tr>
+                                <td>{{ student.get_full_name }}</td>
+                                <td>{{ selected_class }}</td>
+                                    {% for subject in subjects %}
+                                        {% lookup existing_results student.pk subject.pk as result %}
+                                        <td class="text-center">
+                                            <div class="d-flex gap-1 justify-content-center">
+                                                <input type="number" name="student_{{ student.pk }}_subject_{{ subject.pk }}_class_score"
+                                                       class="form-control form-control-sm score-input"
+                                                       placeholder="CA" min="0" max="40" step="0.5"
+                                                       value="{% if result %}{{ result.class_score }}{% endif %}"
+                                                       title="Class Score (0-40)" style="width: 70px;">
+                                                <input type="number" name="student_{{ student.pk }}_subject_{{ subject.pk }}_exam_score"
+                                                       class="form-control form-control-sm score-input"
+                                                       placeholder="Exam" min="0" max="60" step="0.5"
+                                                       value="{% if result %}{{ result.exam_score }}{% endif %}"
+                                                       title="Exam Score (0-60)" style="width: 70px;">
+                                            </div>
+                                        </td>
+                                    {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer d-flex justify-content-between align-items-center">
+                <small class="text-muted">Enter CA (0-40) and Exam (0-60) scores for each student. Leave blank to skip.</small>
+                <button type="submit" class="btn btn-primary btn-elevated"><i class="fas fa-save me-2"></i>Save Results</button>
+            </div>
+        </form>
+    {% else %}
+        <div class="card-body">
+            {% include "components/empty_state.html" with icon="fa-users" title="No students" message="No students are enrolled in this class for the current academic year." %}
+        </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

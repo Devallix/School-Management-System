@@ -1,0 +1,67 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Attendance Analytics | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Attendance Analytics" breadcrumbs=page_breadcrumbs %}
+
+<div class="row g-3 mb-4 align-items-center">
+    <div class="col-12 col-md-4">
+        <form method="get" class="d-flex gap-2">
+            <select name="year" class="form-select form-select-sm" onchange="this.form.submit()">
+                {% for y in years %}
+                    <option value="{{ y.pk }}" {% if y.pk == selected_year.pk %}selected{% endif %}>{{ y.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-md-3">
+        {% include "components/stat_card.html" with title="Records" value=overview.total icon="fa-clipboard-list" color="primary" %}
+    </div>
+    <div class="col-12 col-sm-6 col-md-3">
+        {% include "components/stat_card.html" with title="Present" value=overview.present icon="fa-check-circle" color="success" %}
+    </div>
+    <div class="col-12 col-sm-6 col-md-3">
+        {% include "components/stat_card.html" with title="Absent" value=overview.absent icon="fa-xmark-circle" color="danger" %}
+    </div>
+    <div class="col-12 col-sm-6 col-md-3">
+        {% include "components/stat_card.html" with title="Attendance Rate" value=overview.rate icon="fa-percent" color="info" %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-calendar-check me-2"></i>Daily Attendance Trend (14 days)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="trendChart" height="150"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-school me-2"></i>Attendance Rate by Class</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="byClassChart" height="150"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+    renderChart("trendChart", "line", labelSeries({{ attendance_chart|safe }}), valueSeries({{ attendance_chart|safe }}), palette.info);
+    renderChart("byClassChart", "bar", labelSeries({{ by_class_chart|safe }}), valueSeries({{ by_class_chart|safe }}), palette.primary);
+</script>
+{% endblock %}

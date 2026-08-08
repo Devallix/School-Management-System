@@ -1,0 +1,75 @@
+{% extends "base/base.html" %}
+{% load static crispy_forms_tags %}
+
+{% block title %}My Profile | EECSMS{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="My Profile" icon="fa-user-circle" subtitle="Your personal information and account settings" %}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card profile-card reveal">
+            <div class="profile-banner"></div>
+            <div class="card-body text-center pt-0">
+                <div class="profile-avatar-wrap">
+                    <div class="user-avatar-lg mx-auto">
+                        {% if profile_user.profile_picture %}
+                            <img src="{{ profile_user.profile_picture.url }}" alt="{{ profile_user.get_full_name }}" class="rounded-circle w-100 h-100 object-fit-cover">
+                        {% else %}
+                            <i class="fas fa-user"></i>
+                        {% endif %}
+                    </div>
+                </div>
+                <h5 class="profile-name mb-0">{{ profile_user.get_full_name|default:profile_user.username }}</h5>
+                <p class="profile-username mb-2">@{{ profile_user.username }}</p>
+                <span class="badge bg-primary-subtle text-primary-emphasis profile-role-badge">{{ profile_user.display_role }}</span>
+
+                <hr class="my-3">
+
+                <div class="profile-meta">
+                    <div class="profile-meta-item">
+                        <span class="profile-meta-icon"><i class="fas fa-envelope"></i></span>
+                        <span class="profile-meta-value">{{ profile_user.email|default:"Not set" }}</span>
+                    </div>
+                    <div class="profile-meta-item">
+                        <span class="profile-meta-icon"><i class="fas fa-phone"></i></span>
+                        <span class="profile-meta-value">{{ profile_user.phone_number|default:"Not set" }}</span>
+                    </div>
+                    <div class="profile-meta-item">
+                        <span class="profile-meta-icon"><i class="fas fa-location-dot"></i></span>
+                        <span class="profile-meta-value">{{ profile_user.address|default:"Not set" }}</span>
+                    </div>
+                    <div class="profile-meta-item">
+                        <span class="profile-meta-icon"><i class="fas fa-clock-rotate-left"></i></span>
+                        <span class="profile-meta-value">Last login: {{ profile_user.last_login|date:"d M Y, H:i"|default:"Never" }}</span>
+                    </div>
+                    <div class="profile-meta-item">
+                        <span class="profile-meta-icon"><i class="fas fa-calendar-check"></i></span>
+                        <span class="profile-meta-value">Member since: {{ profile_user.date_joined|date:"d M Y"|default:"—" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card reveal" data-reveal-delay="80">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-pen-to-square me-2"></i>Edit Profile</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" id="profile-form" novalidate>
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                </form>
+            </div>
+            <div class="card-footer form-actions">
+                <button type="submit" form="profile-form" class="btn btn-primary btn-elevated">
+                    <i class="fas fa-save me-2"></i>Save Changes
+                </button>
+                <span class="text-muted small">Changes are saved to your account immediately.</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
