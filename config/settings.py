@@ -282,15 +282,20 @@ else:
 
     ALLOWED_HOSTS = ["*"]
 
-    INSTALLED_APPS += ["debug_toolbar"]  # noqa: F811
+    # The Django Debug Toolbar only makes sense while actually debugging;
+    # it is installed and wired up solely when DEBUG is on. Deployments that
+    # run development-mode settings with DEBUG off (e.g. PythonAnywhere with
+    # SQLite) therefore do not need the package installed.
+    if DEBUG:
+        INSTALLED_APPS += ["debug_toolbar"]  # noqa: F811
 
-    MIDDLEWARE = [
-        "debug_toolbar.middleware.DebugToolbarMiddleware",
-    ] + MIDDLEWARE  # noqa: F811
+        MIDDLEWARE = [
+            "debug_toolbar.middleware.DebugToolbarMiddleware",
+        ] + MIDDLEWARE  # noqa: F811
 
-    INTERNAL_IPS = [
-        "127.0.0.1",
-    ]
+        INTERNAL_IPS = [
+            "127.0.0.1",
+        ]
 
     # Email: use the real SMTP provider when credentials are configured,
     # otherwise fall back to the console backend (prints to the terminal).
