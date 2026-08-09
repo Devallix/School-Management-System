@@ -57,7 +57,7 @@
             <tbody>
                 {% for obj in object_list %}
                     <tr>
-                        {% for _, path in columns %}
+                        {% for heading, path in columns %}
                             <td data-label="{{ heading }}">
                                 {% if path == "is_active" %}
                                     {% if obj.is_active %}
