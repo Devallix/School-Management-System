@@ -91,8 +91,6 @@
                         if (data.pagination) {
                             if (pagination) {
                                 pagination.outerHTML = data.pagination;
-                            } else {
-                                tbody.closest(".table-responsive").insertAdjacentHTML("afterend", data.pagination);
                             }
                         } else if (pagination) {
                             pagination.remove();

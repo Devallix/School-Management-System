@@ -595,20 +595,20 @@ body.sidebar-collapsed .topbar {
 }
 
 /* ------------------------------------------------------------
-   Responsive users table — card layout on tablets and phones
+   Responsive tables — card layout on tablets and phones
    ------------------------------------------------------------ */
 
 @media (max-width: 991.98px) {
-    .users-table thead {
+    .responsive-table thead {
         display: none;
     }
 
-    .users-table {
+    .responsive-table {
         border-radius: 0;
         overflow: visible;
     }
 
-    .users-table tbody tr {
+    .responsive-table tbody tr {
         display: block;
         margin-bottom: 0.75rem;
         border: 1px solid var(--ebsms-border);
@@ -618,7 +618,7 @@ body.sidebar-collapsed .topbar {
         box-shadow: var(--ebsms-shadow-sm);
     }
 
-    .users-table tbody td {
+    .responsive-table tbody td {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -626,12 +626,12 @@ body.sidebar-collapsed .topbar {
         border-bottom: 1px solid rgba(74, 27, 27, 0.06);
     }
 
-    .users-table tbody td:last-child {
+    .responsive-table tbody td:last-child {
         border-bottom: none;
         justify-content: flex-end;
     }
 
-    .users-table tbody td::before {
+    .responsive-table tbody td::before {
         content: attr(data-label);
         font-weight: 600;
         font-size: 0.7rem;
@@ -642,18 +642,18 @@ body.sidebar-collapsed .topbar {
         flex-shrink: 0;
     }
 
-    .users-table tbody td[colspan] {
+    .responsive-table tbody td[colspan] {
         display: block;
         justify-content: center;
         text-align: center;
         padding: 1.5rem 0;
     }
 
-    .users-table tbody td[colspan]::before {
+    .responsive-table tbody td[colspan]::before {
         display: none;
     }
 
-    .users-table .user-avatar {
+    .responsive-table .user-avatar {
         width: 28px;
         height: 28px;
         font-size: 0.75rem;
@@ -661,36 +661,36 @@ body.sidebar-collapsed .topbar {
 }
 
 @media (max-width: 575.98px) {
-    .users-table tbody tr {
+    .responsive-table tbody tr {
         padding: 0.5rem 0.6rem;
         margin-bottom: 0.6rem;
     }
 
-    .users-table tbody td {
+    .responsive-table tbody td {
         padding: 0.35rem 0;
     }
 
-    .users-table tbody td::before {
+    .responsive-table tbody td::before {
         font-size: 0.65rem;
         margin-right: 0.5rem;
     }
 
-    .users-table .user-avatar {
+    .responsive-table .user-avatar {
         width: 26px;
         height: 26px;
         font-size: 0.7rem;
     }
 }
 
-[data-theme="dark"] .users-table tbody tr {
+[data-theme="dark"] .responsive-table tbody tr {
     border-color: var(--ebsms-border);
 }
 
-[data-theme="dark"] .users-table tbody td {
+[data-theme="dark"] .responsive-table tbody td {
     border-bottom-color: rgba(255, 255, 255, 0.06);
 }
 
-[data-theme="dark"] .users-table tbody td::before {
+[data-theme="dark"] .responsive-table tbody td::before {
     color: #9CA3AF;
 }
 
@@ -1493,10 +1493,6 @@ body.sidebar-open {
 
     h1.h3 {
         font-size: 1.35rem;
-    }
-
-    .table-responsive {
-        -webkit-overflow-scrolling: touch;
     }
 }
 

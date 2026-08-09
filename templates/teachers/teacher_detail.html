@@ -72,7 +72,7 @@
                                                 <td data-label="Class">{{ a.class_room }}</td>
                                                 <td data-label="Year">{{ a.academic_year }}</td>
                                                 <td data-label="Form Teacher">{% if a.is_form_teacher %}<span class="badge bg-primary-subtle text-primary-emphasis">Yes</span>{% else %}<span class="text-muted">No</span>{% endif %}</td>
-                                                <td class="text-end">
+                                                <td class="text-end" data-label="">
                                                     <a href="{% url 'teachers:class_assignment_delete' a.pk %}" class="btn btn-sm btn-outline-danger" title="Remove"><i class="fas fa-trash"></i></a>
                                                 </td>
                                             </tr>
@@ -97,7 +97,7 @@
                                             <tr>
                                                 <td data-label="Subject">{{ a.subject }}</td>
                                                 <td data-label="Year">{{ a.academic_year }}</td>
-                                                <td class="text-end">
+                                                <td class="text-end" data-label="">
                                                     <a href="{% url 'teachers:subject_assignment_delete' a.pk %}" class="btn btn-sm btn-outline-danger" title="Remove"><i class="fas fa-trash"></i></a>
                                                 </td>
                                             </tr>

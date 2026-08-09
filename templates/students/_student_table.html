@@ -1,6 +1,6 @@
 {% for student in object_list %}
     <tr>
-        <td>
+        <td data-label="Student">
             <div class="d-flex align-items-center">
                 <div class="user-avatar me-2">
                     {% if student.photo %}<img src="{{ student.photo.url }}" alt="" class="rounded-circle w-100 h-100 object-fit-cover">
@@ -12,17 +12,17 @@
                 </div>
             </div>
         </td>
-        <td>{{ student.admission_number }}</td>
-        <td>{{ student.get_gender_display }}</td>
-        <td>{{ student.current_class|default:"—" }}</td>
-        <td>
+        <td data-label="Admission Number">{{ student.admission_number }}</td>
+        <td data-label="Gender">{{ student.get_gender_display }}</td>
+        <td data-label="Class">{{ student.current_class|default:"—" }}</td>
+        <td data-label="Status">
             {% if student.is_active %}
                 <span class="badge bg-success-subtle text-success-emphasis">Active</span>
             {% else %}
                 <span class="badge bg-secondary-subtle text-secondary-emphasis">Archived</span>
             {% endif %}
         </td>
-        <td class="text-end">
+        <td data-label="Actions" class="text-end">
             <div class="btn-group">
                 <a href="{% url 'students:detail' student.pk %}" class="btn btn-sm btn-outline-secondary" title="View"><i class="fas fa-eye"></i></a>
                 <a href="{% url 'students:edit' student.pk %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-pen"></i></a>
@@ -32,7 +32,7 @@
     </tr>
 {% empty %}
     <tr>
-        <td colspan="6" class="text-center py-5">
+        <td colspan="6" class="text-center py-5" data-label="">
             {% if query %}
                 {% include "components/empty_state.html" with icon="fa-magnifying-glass" title="No students found" message="No students match your search." %}
             {% else %}

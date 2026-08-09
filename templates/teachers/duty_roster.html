@@ -37,8 +37,7 @@
             <i class="fas fa-plus me-2"></i>Add Duties
         </button>
     </div>
-    <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle mb-0 duty-table">
+    <table class="responsive-table table table-bordered table-hover align-middle mb-0 duty-table">
             <thead class="table-light">
                 <tr>
                     <th class="duty-teacher-col">Teacher</th>
@@ -50,7 +49,7 @@
             <tbody>
                 {% for teacher in teachers %}
                     <tr>
-                        <td>
+                        <td data-label="Teacher">
                             <div class="d-flex align-items-center">
                                 <div class="user-avatar me-2">
                                     {% if teacher.photo %}<img src="{{ teacher.photo.url }}" alt="" class="rounded-circle w-100 h-100 object-fit-cover">
@@ -65,7 +64,7 @@
                         {% with teacher_duties=by_teacher_day|get_item:teacher.pk %}
                             {% for day_value, day_label in days %}
                                 {% with duties=teacher_duties|get_item:day_value %}
-                                    <td class="text-center">
+                                    <td class="text-center" data-label="{{ day_label }}">
                                         {% if duties %}
                                             <div class="text-start">
                                                 {% for assignment in duties %}
@@ -96,7 +95,6 @@
                 {% endfor %}
             </tbody>
         </table>
-    </div>
 </div>
 
 <div class="modal fade" id="addDutyModal" tabindex="-1" aria-labelledby="addDutyModalLabel" aria-hidden="true">
